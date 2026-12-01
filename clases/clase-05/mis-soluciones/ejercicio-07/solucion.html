@@ -383,7 +383,7 @@ biblioteca-barrio-desarrollo  0.0.0.0:<span class="am">8081</span>-&gt;80/tcp</p
         </div>
         <div class="check"><span class="ck">✓</span><code>Apply complete! Resources: 2 added</code>.</div>
         <div class="check"><span class="ck">✓</span>La página responde <b>200</b> en el puerto 8081.</div>
-        <div class="aviso" style="margin-top:14px"><span class="ico">⚠️</span><div><b>Lo que pasó en la ejecución real:</b> el primer intento chocó con un contenedor viejo del mismo nombre. Se borró con <code>docker rm</code>, se repitió el <code>apply</code> y quedó limpio. Si <code>docker ps -a</code> muestra un contenedor suelto, Terraform no puede reutilizar ese nombre.</div></div>
+        <div class="aviso" style="margin-top:14px"><span class="ico">⚠️</span><div><b>Lo que pasó en la ejecución real:</b> el primer intento chocó con el contenedor <code>biblioteca-barrio-desarrollo</code> que otro dev (ej9) tenía encendido en ese momento con el mismo nombre y el mismo puerto 8081: eran dos estados de Terraform distintos en paralelo sobre el mismo recurso, y Terraform no ve lo que creó otro estado. Se borró con <code>docker rm</code> y se repitió el <code>apply</code>, pero esa no es la solución: se eliminó un recurso que el estado del otro dev todavía creía suyo. Lo correcto es coordinar (un solo estado compartido con candado, o nombres y puertos distintos por persona), no borrar a mano lo que maneja otro estado.</div></div>
       </div>
     </div>
   </div>
@@ -582,8 +582,13 @@ $ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8081/
 200
 $ curl.exe -s http://localhost:8081/ | grep "Biblioteca La Esquina"
 Biblioteca La Esquina
-Nota real: el primer intento chocó con un contenedor viejo del mismo nombre;
-se borró con docker rm, se repitió el apply y quedó completo y limpio.
+Nota real: el primer intento chocó con el contenedor biblioteca-barrio-desarrollo
+que otro dev (ej9) tenía encendido con el mismo nombre y el mismo puerto 8081:
+dos estados de Terraform en paralelo sobre el mismo recurso. Terraform no ve lo
+que creó otro estado, así que cada uno cree que el contenedor es suyo. Se borró
+con docker rm y se repitió el apply, pero eso elimina un recurso que el otro
+estado todavía maneja: no es la solución. Lo correcto es coordinar (un estado
+compartido con candado, o nombres y puertos distintos), no borrar a mano.
 
 PASO 4 · Prueba el reemplazo
 Cambié UNA cosa sin editar archivos: -var version_app=1.1.0 (después de los -var-file).

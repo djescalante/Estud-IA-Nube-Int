@@ -109,10 +109,15 @@ biblioteca-barrio-desarrollo   0.0.0.0:8081->80/tcp   Up
 - [x] `apply` termina en `Apply complete!` y la página responde **200** en el puerto 8081.
 
 > **Nota de la ejecución real:** en el primer intento el `apply` creó la imagen pero falló al crear el
-> contenedor porque ya existía uno viejo con el mismo nombre (`Conflict. The container name
-> "/biblioteca-barrio-desarrollo" is already in use`). Lo eliminé con `docker rm`, repetí el `apply`
-> y quedó completo y limpio. Es un buen recordatorio: si `docker ps -a` muestra un contenedor suelto,
-> Terraform no puede reutilizar ese nombre.
+> contenedor: otro dev (ej9) tenía encendido **en ese momento** un contenedor con el mismo nombre y el
+> mismo puerto 8081 (`Conflict. The container name "/biblioteca-barrio-desarrollo" is already in use`).
+> No era un resto viejo: eran dos estados de Terraform distintos ejecutándose en paralelo sobre el mismo
+> recurso, y cada estado solo conoce lo que él mismo creó. Lo borré con `docker rm` y repetí el `apply`,
+> pero esa **no** es la solución correcta: al borrarlo eliminé un recurso que el estado del otro dev
+> todavía creía suyo. La lección: dos estados que intentan manejar el mismo recurso (mismo nombre, mismo
+> puerto) chocan, porque Terraform no ve lo que creó otro estado. Lo correcto es coordinar —un solo
+> estado compartido con candado (por ejemplo, un backend remoto con bloqueo), o nombres y puertos
+> distintos por persona— y nunca borrar a mano un recurso que otro estado está manejando.
 
 ## Paso 4 · Prueba el reemplazo
 
