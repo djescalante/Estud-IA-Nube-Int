@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa del arquitecto</title>
+<meta name="description" content="Clase 5 · Ejercicio 8 · Solución visual: votación C/S/T, revisión del Terraform de la IA y el ADR-001 de Biblioteca La Esquina">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f26b1d'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='19' font-weight='bold' text-anchor='middle' fill='white'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --panel-2:#f0eee9; --ink:#15151a; --muted:#5d5d68; --line:#dedbd3;
+  --naranja:#f26b1d; --magenta:#c2307a; --verde:#5b9a12; --cian:#0a8fb0; --rojo:#d33b3b; --amarillo:#c99400;
+  --naranja-s:#fde7d9; --magenta-s:#f8dcea; --verde-s:#e4f2d2; --cian-s:#d6f0f7; --rojo-s:#fadcdc; --amarillo-s:#fbf0cf;
+  --code-bg:#14151b; --code-ink:#e8e6e1; --code-dim:#8a8aa0;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+    --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+    --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+    --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+  --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+  --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+  --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+h3{margin:0 0 6px}
+.kicker{font:700 12px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);margin-bottom:12px}
+.lead{color:var(--muted);max-width:720px;margin:0 0 26px;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--naranja);color:#fff}
+.btn.sec{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.07)}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{font-weight:900;font-size:18px;letter-spacing:-.02em;flex:none}
+.logo b{color:var(--naranja)}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:var(--panel-2);color:var(--ink)}
+.tema{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none;font-size:16px}
+
+/* portada */
+.hero{position:relative;overflow:hidden;padding:72px 0 60px;border-top:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,7.4vw,80px);line-height:.95;margin:0 0 18px;font-weight:900;letter-spacing:-.04em;max-width:900px}
+.hero h1 span{background:linear-gradient(90deg,var(--cian),var(--naranja));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 30px}
+.plano{position:absolute;right:-30px;top:24px;width:520px;max-width:62vw;opacity:.45;pointer-events:none;z-index:0}
+.plano path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700;animation:traza 2.4s ease forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);min-width:130px}
+.stat b{display:block;font-size:34px;font-weight:900;line-height:1}
+.stat span{color:var(--muted);font-size:13px;font-weight:600}
+
+/* diagrama */
+.diagrama svg{width:100%;height:auto;display:block}
+.diagrama text{font-family:"JetBrains Mono",monospace}
+.flujo{stroke-dasharray:6 8;animation:corre 1.2s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-28}}
+
+/* votación */
+.casos{display:grid;gap:16px}
+.caso{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0;transition:border-color .25s}
+.caso.respondido{border-color:var(--c,var(--naranja))}
+.caso-cab{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.caso-cab .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel-2);display:grid;place-items:center;font:900 18px Inter,sans-serif;color:var(--muted)}
+.caso.respondido .caso-cab .num{background:var(--c,var(--naranja));color:#fff}
+.caso-cab h3{font-size:19px;line-height:1.25}
+.caso p{color:var(--muted);margin:0 0 14px;font-size:15px}
+.votos{display:flex;gap:10px;flex-wrap:wrap}
+.voto{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:2px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;font:700 14px Inter,sans-serif;color:var(--ink);transition:transform .15s,border-color .2s}
+.voto:hover{transform:translateY(-2px);border-color:var(--muted)}
+.voto b{font:900 22px/1 Inter,sans-serif}
+.voto small{display:block;color:var(--muted);font:600 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.voto.on{border-color:var(--naranja);background:var(--naranja-s)}
+.voto.on b{color:var(--naranja)}
+.resultado{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px;animation:entra .3s ease}
+.resultado[hidden]{display:none}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.veredicto{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:12px;flex-wrap:wrap}
+.sello{font:900 13px Inter,sans-serif;color:#fff;background:var(--c,var(--naranja));border-radius:99px;padding:5px 12px;letter-spacing:.06em}
+.veredicto small{color:var(--muted);font-weight:600}
+.criterios{margin:0 0 12px;padding-left:18px;font-size:14.5px}
+.criterios li{margin-bottom:6px}
+.preguntas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pregunta{border-radius:14px;padding:12px 14px;background:var(--panel-2);border:1px solid var(--line);font-size:14px;min-width:0}
+.pregunta b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pregunta.g{border-left:5px solid var(--cian)}
+.pregunta.s{border-left:5px solid var(--magenta)}
+.scroll{overflow-x:auto}
+
+/* tabla */
+.tabla{width:100%;border-collapse:separate;border-spacing:0;margin-top:20px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tabla tr:last-child td{border-bottom:0}
+
+/* visor de código */
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.leyenda span{display:inline-flex;align-items:center;gap:7px}
+.leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block;background:var(--rojo);opacity:.75}
+.visor{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:16px;align-items:start}
+.term{background:var(--code-bg);border-radius:16px;overflow:hidden;border:1px solid #23242e;box-shadow:var(--shadow);min-width:0}
+.term .barra{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b1c24;color:#9a9ab0;font:600 12px "JetBrains Mono",monospace;overflow-x:auto;white-space:nowrap}
+.term .barra i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.term .barra .acciones{margin-left:auto;display:flex;gap:6px}
+.mini{border:1px solid #3a3b47;background:#24252e;color:#c9c8d4;border-radius:8px;padding:4px 9px;font:600 11px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.mini.on{background:var(--naranja);border-color:var(--naranja);color:#fff}
+.code{max-height:560px;overflow:auto;padding:10px 0 14px;scroll-behavior:smooth}
+.linea{display:flex;width:100%;text-align:left;background:none;border:0;color:var(--code-ink);padding:0 14px 0 0;font:12.5px/1.62 "JetBrains Mono",monospace;cursor:default;min-width:0}
+.linea .num{flex:none;width:44px;text-align:right;padding-right:12px;color:#5b5d70;user-select:none}
+.linea .txt{white-space:pre;min-width:0}
+.linea.mala{cursor:pointer;background:color-mix(in srgb,var(--rojo) 15%,transparent);box-shadow:inset 3px 0 0 var(--rojo)}
+.linea.mala:hover{background:color-mix(in srgb,var(--rojo) 26%,transparent)}
+.linea.mala .num{color:#ff9d9d;font-weight:700}
+.linea.sel{background:color-mix(in srgb,var(--rojo) 34%,transparent);box-shadow:inset 4px 0 0 var(--rojo)}
+.linea.off{opacity:.28}
+.linea.off.mala{background:none;box-shadow:none}
+.detalle{position:sticky;top:72px;min-width:0}
+.detalle .cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.detalle .badge{font:900 12px Inter,sans-serif;color:#fff;background:var(--rojo);border-radius:99px;padding:4px 10px;letter-spacing:.06em}
+.detalle .lin{font:700 12px "JetBrains Mono",monospace;color:var(--muted)}
+.detalle h3{font-size:18px;line-height:1.25;min-width:0}
+.detalle h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.detalle p{margin:0;font-size:14px}
+.detalle pre{margin:8px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px;overflow-x:auto;font:12px/1.6 "JetBrains Mono",monospace;border:1px solid #23242e;max-height:260px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:16px}
+.chip{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left;font:600 12.5px Inter,sans-serif;color:var(--ink);min-width:0}
+.chip:hover{border-color:var(--rojo)}
+.chip.on{border-color:var(--rojo);background:var(--rojo-s)}
+.chip n,.chip .ln{flex:none;font:700 11px "JetBrains Mono",monospace;color:var(--rojo)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.aviso{display:flex;gap:12px;margin-top:18px;background:var(--amarillo-s);border:2px solid var(--amarillo);border-radius:16px;padding:14px 16px;font-size:14.5px}
+.aviso .ico{font-size:22px;line-height:1}
+
+/* ADR */
+.adr{font-size:15px;min-width:0}
+.adr h3{font-size:22px;margin:0 0 4px}
+.adr .meta{font:600 12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:18px}
+.adr h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta);margin:22px 0 8px}
+.adr p{margin:0 0 10px}
+.adr blockquote{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--line);color:var(--muted);font-size:14px;background:var(--panel-2);border-radius:0 10px 10px 0}
+.decision{border-radius:16px;padding:16px;background:var(--verde-s);border:2px solid var(--verde);font-size:15.5px;margin:10px 0 0}
+.consec{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.consec .panel{padding:16px;min-width:0}
+.consec b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--verde));margin-bottom:6px}
+.consec p{margin:0;font-size:14px;color:var(--muted)}
+.consec .panel{border-top:4px solid var(--c,var(--verde))}
+
+/* entrega */
+.entrega .term pre{max-height:560px;margin:0;padding:14px 16px 18px;overflow:auto;color:var(--code-ink);font:12.5px/1.7 "JetBrains Mono",monospace;white-space:pre}
+.copiar{margin-left:auto;padding:6px 12px;font-size:12px}
+footer{padding:40px 0 64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.revelar{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.revelar.visto{opacity:1;transform:none}
+
+.visor>*,.preguntas>*,.consec>*,.caso>*{min-width:0}
+@media (max-width:860px){
+  .visor{grid-template-columns:1fr}
+  .detalle{position:static}
+  .consec{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .preguntas{grid-template-columns:1fr}
+  .plano{opacity:.16}
+  .term .barra{font-size:11px}
+  .linea{font-size:11.5px}
+  .linea .num{width:36px}
+  .nav a{font-size:13px;padding:6px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revelar{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="logo">Estud-<b>IA</b></div>
+    <nav class="nav">
+      <a href="#parte-a">A · Votación</a>
+      <a href="#parte-b">B · Código IA</a>
+      <a href="#parte-c">C · ADR</a>
+      <a href="#entrega">Entrega</a>
+    </nav>
+    <button class="tema" id="tema" aria-label="Cambiar tema claro u oscuro">◐</button>
+  </div>
+</div>
+
+<!-- ============================================================ PORTADA -->
+<header class="hero">
+  <svg class="plano" viewBox="0 0 520 300" aria-hidden="true">
+    <path d="M40 210 H190 L250 120 H480" stroke="var(--cian)" style="animation-delay:.1s"/>
+    <path d="M40 210 H190 L250 260 H480" stroke="var(--naranja)" style="animation-delay:.4s"/>
+    <rect x="196" y="180" width="80" height="60" rx="10" stroke="var(--magenta)" style="animation-delay:.7s"/>
+    <circle cx="40" cy="210" r="10" fill="var(--magenta)"/>
+    <circle cx="480" cy="120" r="10" fill="var(--cian)"/>
+    <circle cx="480" cy="260" r="10" fill="var(--naranja)"/>
+  </svg>
+  <div class="wrap">
+    <div class="kicker">Clase 5 · Ejercicio 8 · Solución</div>
+    <h1>La mesa del <span>arquitecto</span></h1>
+    <p>Tres casos para votar con criterios, catorce problemas escondidos en el Terraform que escribió una IA y una decisión de arquitectura escrita para Biblioteca La Esquina.</p>
+    <div class="stats">
+      <div class="stat"><b style="color:var(--naranja)">3</b><span>casos votados</span></div>
+      <div class="stat"><b style="color:var(--rojo)">14</b><span>problemas encontrados</span></div>
+      <div class="stat"><b style="color:var(--cian)">66</b><span>líneas revisadas</span></div>
+      <div class="stat"><b style="color:var(--verde)">1</b><span>ADR firmado</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ PARTE A -->
+<section id="parte-a">
+  <div class="wrap revelar">
+    <div class="kicker">Parte A · ¿Consola, script o Terraform?</div>
+    <h2>Tres casos, tres votos, un argumento</h2>
+    <p class="lead">Primero vota sin mirar la respuesta: <b>C</b> es consola a mano, <b>S</b> es un script con comandos y <b>T</b> es Terraform. Después abre la defensa con los criterios, lo que preguntaría el gerente y lo que preguntaría seguridad.</p>
+
+    <div class="panel diagrama">
+      <svg viewBox="0 0 1000 390" role="img" aria-label="Los tres casos llevan a votos distintos: tienda a consola, Villa Nube a Terraform y emprendimiento a script">
+        <defs>
+          <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--naranja)"/></marker>
+          <marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--cian)"/></marker>
+          <marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--verde)"/></marker>
+        </defs>
+        <text x="10" y="20" font-size="12" fill="var(--muted)">LOS TRES CASOS</text>
+        <text x="700" y="20" font-size="12" fill="var(--muted)">LO QUE PIDE CADA UNO</text>
+
+        <rect x="10" y="30" width="300" height="70" rx="12" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="28" y="58" font-size="13" font-weight="700" fill="var(--ink)">1 · Tienda de barrio</text>
+        <text x="28" y="80" font-size="11.5" fill="var(--muted)">una página, un cambio al año</text>
+
+        <rect x="10" y="150" width="300" height="70" rx="12" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="28" y="178" font-size="13" font-weight="700" fill="var(--ink)">2 · Villa Nube</text>
+        <text x="28" y="200" font-size="11.5" fill="var(--muted)">3 entornos, 3 personas, cada semana</text>
+
+        <rect x="10" y="270" width="300" height="70" rx="12" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="28" y="298" font-size="13" font-weight="700" fill="var(--ink)">3 · Emprendimiento</text>
+        <text x="28" y="320" font-size="11.5" fill="var(--muted)">2 semanas, nadie sabe Terraform</text>
+
+        <path d="M310 65 C470 65 520 65 690 65" stroke="var(--naranja)" stroke-width="3" fill="none" marker-end="url(#mc)" class="flujo"/>
+        <path d="M310 185 C470 185 520 305 690 305" stroke="var(--verde)" stroke-width="3" fill="none" marker-end="url(#mt)" class="flujo"/>
+        <path d="M310 305 C470 305 520 185 690 185" stroke="var(--cian)" stroke-width="3" fill="none" marker-end="url(#ms)" class="flujo"/>
+
+        <rect x="700" y="30" width="290" height="70" rx="12" fill="var(--naranja)"/>
+        <text x="720" y="58" font-size="20" font-weight="800" fill="#fff">C · consola</text>
+        <text x="720" y="80" font-size="11.5" fill="#fff">costo cero, una vez al año, con runbook</text>
+
+        <rect x="700" y="150" width="290" height="70" rx="12" fill="var(--cian)"/>
+        <text x="720" y="178" font-size="20" font-weight="800" fill="#fff">S · script</text>
+        <text x="720" y="200" font-size="11.5" fill="#fff">empezar ya, repetir el orden, borrar fácil</text>
+
+        <rect x="700" y="270" width="290" height="70" rx="12" fill="var(--verde)"/>
+        <text x="720" y="298" font-size="20" font-weight="800" fill="#fff">T · Terraform</text>
+        <text x="720" y="320" font-size="11.5" fill="#fff">plan, estado, historial, tres entornos iguales</text>
+
+        <text x="10" y="378" font-size="12" fill="var(--muted)">Gerente: «¿cuánto cuesta y cuánto se demora?» · Seguridad: «¿quién puede cambiar esto y cómo nos enteramos?»</text>
+      </svg>
+    </div>
+
+    <div class="casos" id="casos"></div>
+
+    <h3 style="margin-top:30px">El voto del grupo, en una tabla</h3>
+    <div class="scroll">
+      <table class="tabla">
+        <tr><th>Caso</th><th>Mi voto</th><th>El voto del grupo y su mejor argumento</th></tr>
+        <tr><td>1 · Tienda de barrio</td><td><b style="color:var(--naranja)">C</b></td><td><b>C.</b> Un cambio al año y una sola persona: lo más barato y rápido es la consola con un runbook y un snapshot. Terraform sería una herramienta que nadie mantiene.</td></tr>
+        <tr><td>2 · Villa Nube</td><td><b style="color:var(--verde)">T</b></td><td><b>T.</b> Tres entornos iguales y tres personas: el plan, el estado y Git son la única forma de repetir igual y saber quién cambió qué.</td></tr>
+        <tr><td>3 · Emprendimiento</td><td><b style="color:var(--cian)">S</b></td><td><b>S.</b> En dos semanas no se aprende Terraform: un script ordena los comandos, se repite y se borra. Se migra a T cuando la idea funcione.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PARTE B -->
+<section id="parte-b">
+  <div class="wrap revelar">
+    <div class="kicker">Parte B · El código que escribió la IA</div>
+    <h2>Catorce problemas antes del <code style="color:var(--rojo)">apply</code></h2>
+    <p class="lead">Este es el archivo real <code>ejercicios/ia/main-generado-por-ia.tf</code>, con sus 66 líneas. Las líneas rojas son las problemáticas: tócalas (o usa los botones de abajo) para ver el riesgo y el código corregido. No se aplicó nunca.</p>
+    <div class="leyenda">
+      <span><i></i>línea con problema · clic para leer</span>
+      <span>El número de la izquierda es el número de línea real del archivo</span>
+    </div>
+    <div class="visor">
+      <div class="term">
+        <div class="barra">
+          <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+          &nbsp;main-generado-por-ia.tf
+          <span class="acciones">
+            <button class="mini on" id="soloMalas" type="button">Solo problemas</button>
+            <button class="mini" id="verTodo" type="button">Ver todo</button>
+          </span>
+        </div>
+        <div class="code" id="codigoIA"></div>
+      </div>
+      <aside class="detalle panel" id="detalle" aria-live="polite">
+        <div class="cab"><span class="badge" id="dBadge">14 problemas</span><span class="lin" id="dLin">elige una línea roja</span></div>
+        <h3 id="dTitulo">El código funciona, pero no es seguro</h3>
+        <h4>El problema</h4><p id="dProblema">Cada línea roja esconde una decisión que alguien tomó por ti: credenciales, puertos abiertos, datos públicos, costos y respaldos. Toca una para empezar.</p>
+        <h4>Qué podría pasar</h4><p id="dRiesgo">Un <code>apply</code> de este archivo sería un incidente esperando fecha.</p>
+        <h4>Cómo se corrige</h4><pre id="dArreglo"># Elige un problema en el visor o en la lista de abajo.</pre>
+      </aside>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="aviso"><span class="ico">🧠</span><div><b>La IA escribe rápido; leer el plan sigue siendo tu trabajo.</b> Ninguno de estos errores se ve en una captura bonita: se ven al leer línea por línea y al preguntar «¿esto debería ser público?», «¿quién paga esto?», «¿qué pasa si lo borro?».</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ PARTE C -->
+<section id="parte-c">
+  <div class="wrap revelar">
+    <div class="kicker">Parte C · Mi primera decisión escrita</div>
+    <h2>ADR-001 · Cómo se crea el entorno de Biblioteca La Esquina</h2>
+    <p class="lead">Una página, tres opciones, una decisión y sus consecuencias. Se escribe cuando se decide, no al final del proyecto.</p>
+    <article class="adr panel">
+      <h3>ADR-001 · Describir y crear el entorno con Terraform</h3>
+      <div class="meta">Fecha: 2026-11-30 · Estado: aceptada · Proyecto: Biblioteca La Esquina</div>
+      <blockquote>ADR = <i>Architecture Decision Record</i>, el registro de una decisión de arquitectura.</blockquote>
+
+      <h4>Contexto</h4>
+      <p>Biblioteca La Esquina es un sitio estático (HTML, CSS y <code>libros.json</code>) servido por nginx con <code>EXPOSE 80</code>. Hoy se enciende con <code>docker build</code> y <code>docker run -p 8081:80</code> escritos a mano. Para una segunda copia hay que repetir los comandos cambiando nombre, puerto y volumen, y es fácil equivocarse. El equipo es pequeño, no hay cuenta de nube ni presupuesto para una, y sí hay Docker y Terraform en el computador.</p>
+
+      <h4>Opciones que consideramos</h4>
+      <div class="scroll">
+        <table class="tabla" style="margin-top:0">
+          <tr><th>Opción</th><th>A favor</th><th>En contra</th></tr>
+          <tr><td><b>A · Comandos a mano</b></td><td>Nada nuevo que aprender; sirve para un único servidor</td><td>Cada persona lo hace distinto; sin plan ni registro; un puerto mal escrito rompe el entorno</td></tr>
+          <tr><td><b>B · Docker Compose</b></td><td>Un <code>compose.yml</code> corto y conocido; levanta el sitio en segundos</td><td>No muestra un plan antes de cambiar; sin estado; dos entornos se manejan copiando el archivo</td></tr>
+          <tr><td><b>C · Terraform + proveedor Docker</b></td><td>Plan antes de aplicar, estado, mismo código para desarrollo y pruebas, y el flujo sirve luego en AWS</td><td>Una herramienta más; el estado vive en el computador y hay que cuidarlo</td></tr>
+        </table>
+      </div>
+
+      <h4>Decisión</h4>
+      <div class="decision">Elegimos <b>C · Terraform con el proveedor Docker</b> porque el sitio necesita dos entornos iguales creados desde el mismo código y porque el <code>plan</code> permite revisar el cambio antes de tocar el contenedor. Usamos el módulo <code>servicio-web</code>, <code>biblioteca-barrio.tfvars</code> para lo que no cambia (imagen, puerto interno 80, carpeta del sitio) y un archivo de entorno para lo que sí cambia (puerto externo 8081 o 8082). Cada entorno tiene su workspace y su propio estado.</div>
+
+      <h4>Consecuencias</h4>
+      <p><b>Ganamos:</b> un solo código para los dos entornos, un plan que muestra qué se reemplaza y un estado que evita olvidar recursos. El sitio se reconstruye igual en cualquier computador con Docker y Terraform.</p>
+      <p><b>Aceptamos:</b> aprender Terraform y cuidar el estado (no se sube a Git y contiene la configuración del contenedor). Para un cambio pequeño, Compose sigue siendo más rápido; aceptamos esa comodidad menor a cambio de repetibilidad.</p>
+      <p><b>Revisamos cuando:</b> el proyecto pase a una nube real (backend remoto con bloqueo), más de una persona aplique cambios (estado compartido y revisión por <i>pull request</i>), o el sitio deje de ser estático y necesite base de datos o varios servicios.</p>
+    </article>
+    <div class="consec">
+      <div class="panel" style="--c:var(--verde)"><b>Ganamos</b><p>Repetir igual, ver el plan y tener historial. Desarrollo y pruebas salen del mismo módulo.</p></div>
+      <div class="panel" style="--c:var(--amarillo)"><b>Aceptamos</b><p>Una herramienta más y un estado local que hay que cuidar y no subir a Git.</p></div>
+      <div class="panel" style="--c:var(--cian)"><b>Revisamos</b><p>Al pasar a la nube o al sumar una segunda persona: estado remoto, bloqueo y revisión.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ENTREGA -->
+<section id="entrega" class="entrega">
+  <div class="wrap revelar">
+    <div class="kicker">Para entregar al profe</div>
+    <h2>Todas las respuestas, listas para copiar</h2>
+    <p class="lead">Las tres partes en texto: votos y defensa, los 14 problemas con su línea real, la petición reescrita y el resumen del ADR.</p>
+    <div class="term">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; ejercicio-8.txt
+        <button class="btn pri copiar" id="copiar" type="button">Copiar respuestas</button></div>
+<pre id="entregable">EJERCICIO 8 · MESA DEL ARQUITECTO
+(clases/clase-05/mis-soluciones/ejercicio-08)
+
+PARTE A · ¿CONSOLA, SCRIPT O TERRAFORM?
+
+CASO 1 · Tienda de barrio, una página, un cambio al año
+MI VOTO: C (consola, a mano). VOTO DEL GRUPO: C.
+Criterios:
+- Costo: cero herramientas nuevas para un cambio anual.
+- Tiempo para empezar: minutos; escribir Terraform es una tarde que no se reutiliza.
+- Quién lo mantiene: una sola persona; enseñarle Terraform no compensa.
+- Riesgo de error humano: bajo SOLO con runbook y snapshot antes de tocar.
+Gerente ("¿cuánto cuesta y cuánto se demora?"): minutos una vez al año y sin
+herramientas nuevas; si se rompe, se restaura el snapshot.
+Seguridad ("¿quién puede cambiar esto y cómo nos enteramos?"): solo el dueño,
+con MFA; el proveedor deja auditoría. No hay revisión por pares ni historial
+en Git, por eso el runbook y el snapshot son obligatorios. Si entra una
+segunda persona o el sitio mueve dinero, el voto cambia a S o T.
+
+CASO 2 · Villa Nube: desarrollo, pruebas y producción iguales; 3 personas
+MI VOTO: T (Terraform). VOTO DEL GRUPO: T.
+Criterios:
+- Repetir igual: un módulo y un archivo por entorno producen los tres.
+- Riesgo de error humano: el plan se lee antes de aplicar.
+- Saber quién cambió qué y cuándo: Git, autor, fecha, revisión y pull request.
+- Quién lo mantiene: el conocimiento deja de estar en una cabeza.
+- Facilidad para deshacer: se revierte el commit y el plan muestra el resultado.
+Gerente: la primera semana cuesta aprender y ordenar; después cada cambio
+tarda minutos y se revisa. El estado remoto cuesta centavos. Lo caro es un
+reemplazo no leído que borre la base de producción.
+Seguridad: permisos por rol, estado remoto cifrado con bloqueo, cambios solo
+por pull request con aprobación y auditoría del proveedor.
+
+CASO 3 · Emprendimiento: probar una idea en dos semanas, nadie sabe Terraform
+MI VOTO: S (script con comandos). VOTO DEL GRUPO: S.
+Criterios:
+- Tiempo para empezar: el script se escribe y se ejecuta hoy.
+- Costo: cero formación nueva; el dinero se va en validar la idea.
+- Repetir igual: siempre los mismos comandos en el mismo orden.
+- Riesgo de error humano: menor que la consola; se escribe con set -e.
+- Quién lo mantiene: cualquiera que lea bash; no hay estado que cuidar.
+Gerente: un par de horas de script y el servidor más pequeño. En dos semanas
+el entregable es la idea probada, no la plataforma perfecta.
+Seguridad: una persona con usuario propio (no la cuenta raíz), secretos en
+variables de entorno y script en repositorio privado. Sin datos sensibles;
+en cuanto entren datos de clientes o una segunda persona, se migra a T.
+
+REGLA: cuántas personas, cuántos entornos y cuánto duele un error.
+Un cambio al año y una persona: C. Tres entornos y tres personas: T.
+Dos semanas y cero experiencia: S, con fecha de revisión.
+
+PARTE B · EL CÓDIGO QUE ESCRIBIÓ LA IA
+Archivo: clases/clase-05/ejercicios/ia/main-generado-por-ia.tf (66 líneas).
+No se aplicó. Se encontraron 14 problemas (línea real comprobada con awk).
+
+1. L11-12 · Credenciales access_key y secret_key en el código.
+   Riesgo: quedan en Git y en el estado; cualquiera gasta en tu cuenta.
+   Arreglo: borrarlas; usar AWS_PROFILE, variables de entorno o rol IAM/OIDC.
+2. L22 · SSH 22 abierto a 0.0.0.0/0.
+   Riesgo: escaneo y fuerza bruta desde internet.
+   Arreglo: cerrar 22; entrar por VPN, bastión o SSM Session Manager.
+3. L29 · PostgreSQL 5432 abierto a 0.0.0.0/0.
+   Riesgo: base expuesta a internet; fuga de datos.
+   Arreglo: 5432 solo desde el security group de la API, en subred privada.
+4. L36 · API 8080 abierta a todo internet y sin TLS.
+   Riesgo: tráfico sin cifrar y ataques directos al servidor.
+   Arreglo: ALB con HTTPS (ACM); el 8080 solo acepta tráfico del ALB.
+5. L41 · AMI fija inventada ami-0abcdef1234567890.
+   Riesgo: el apply falla o la AMI desaparece.
+   Arreglo: data "aws_ami" con filtro de nombre y propietario.
+6. L42 · m5.4xlarge para una API que empieza.
+   Riesgo: factura mensual enorme sin necesidad.
+   Arreglo: t3.micro o t3.small; subir cuando las métricas lo pidan.
+7. L49 · db.m5.large sobredimensionada y sin respaldos.
+   Riesgo: pagas de más y no hay copia para restaurar.
+   Arreglo: db.t3.micro, backup_retention_period = 7, storage_encrypted = true.
+8. L51-52 · usuario admin y contraseña Admin123 en texto plano.
+   Riesgo: credenciales débiles y públicas en el repositorio.
+   Arreglo: manage_master_user_password = true (Secrets Manager) o variable
+   sensitive fuera del código.
+9. L53 · publicly_accessible = true.
+   Riesgo: la base recibe conexiones desde internet.
+   Arreglo: publicly_accessible = false.
+10. L54 · skip_final_snapshot = true.
+   Riesgo: al destruir o reemplazar se pierden los datos sin copia final.
+   Arreglo: false y final_snapshot_identifier con nombre único.
+11. L55 · deletion_protection = false.
+   Riesgo: un destroy equivocado borra la base de trámites.
+   Arreglo: deletion_protection = true; cambiarlo solo en un cambio revisado.
+12. L56 · la base comparte el security group de la API.
+   Riesgo: todo lo que se abre para la API queda abierto para la base.
+   Arreglo: security group propio para la base; origen = SG de la API.
+13. L59-61 · S3 con nombre fijo, sin cifrado, sin versiones ni bloqueo público.
+   Riesgo: nombre ocupado; documentos sin cifrar y sin historial.
+   Arreglo: nombre con el ID de cuenta, versioning, SSE y public_access_block.
+14. L63-66 · ACL public-read: los documentos son públicos.
+   Riesgo: cualquiera con la URL lee documentos de los ciudadanos.
+   Arreglo: eliminar la ACL, BucketOwnerEnforced y política solo para la API.
+
+CÓDIGO CORREGIDO (resumen; completo en respuestas.md)
+- provider "aws" { region = var.region } sin claves.
+- SG alb: 443 desde 0.0.0.0/0. SG api: 8080 solo desde el SG del ALB.
+- SG db: 5432 solo desde el SG de la API. Sin 22 abierto a internet.
+- data "aws_ami" + instance_type = "t3.micro".
+- RDS: db.t3.micro, manage_master_user_password = true,
+  publicly_accessible = false, storage_encrypted = true,
+  backup_retention_period = 7, skip_final_snapshot = false,
+  deletion_protection = true, SG propio.
+- S3: versioning Enabled, cifrado AES256, public_access_block en true,
+  sin ACL pública, nombre con el ID de la cuenta.
+
+ORDEN DE GRAVEDAD: primero lo que expone datos (1, 2, 3, 8, 9, 14),
+después lo que los pierde (7, 10, 11), al final lo que cuesta de más
+(4, 5, 6, 12, 13).
+
+PETICIÓN REESCRITA A LA IA
+"Escribe el Terraform (AWS, us-east-1) para la API de Villa Nube y su base
+PostgreSQL, sin aplicar. Requisitos: nada de credenciales en el código (perfil
+o rol IAM); base privada (publicly_accessible = false), con cifrado, respaldos
+de 7 días, deletion_protection y snapshot final; 5432 solo desde la API y 8080
+solo desde un ALB con HTTPS; nada de SSH abierto a internet; t3.micro y
+db.t3.micro para empezar; bucket S3 privado, cifrado y con versiones;
+contraseña gestionada por Secrets Manager; todo en variables y etiquetado con
+proyecto, entorno y responsable. Entrega también el plan en texto y el costo
+mensual estimado. Si algo no se puede cumplir, dilo en vez de inventarlo."
+
+PARTE C · ADR-001 · BIBLIOTECA LA ESQUINA
+Contexto: sitio estático nginx (EXPOSE 80), hoy con docker build/run a mano;
+equipo pequeño, sin cuenta de nube, con Docker y Terraform disponibles.
+Opciones: A comandos a mano; B Docker Compose; C Terraform + proveedor Docker.
+DECISIÓN: C. Módulo servicio-web, biblioteca-barrio.tfvars para lo igual
+(imagen, puerto interno 80, carpeta) y un tfvars por entorno para el puerto
+externo (8081/8082); un workspace por entorno.
+Consecuencias: ganamos repetir igual, plan y estado; aceptamos una herramienta
+más y cuidar el estado local; revisamos al pasar a la nube, al sumar una
+segunda persona o si el sitio deja de ser estático.
+Archivo: proyectos/biblioteca-barrio/docs/adr/ADR-001.md</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Estud-IA · Arquitectura en la nube · Nivel intermedio · Clase 5 · Ejercicio 8. Código de la IA leído, nunca aplicado. Material de apoyo generado con asistencia de IA.</div>
+</footer>
+
+<!-- El archivo real, tal cual, para que el visor use los números de línea verdaderos. -->
+<script type="text/plain" id="fuenteIA">
+# Ejercicio 8 · Mesa del arquitecto
+# Un asistente de IA recibió esta petición:
+#   "Hazme el Terraform para subir la API de Villa Nube a AWS con su base de datos,
+#    rápido, que funcione a la primera."
+# Este es el código que entregó. Funciona... pero ¿lo aplicarías?
+# Tu tarea: encontrar los problemas ANTES de que lleguen a un plan o a un apply.
+# NO lo apliques: es solo para leer.
+
+provider "aws" {
+  region     = "us-east-1"
+  access_key = "mi-llave-de-acceso"
+  secret_key = "mi-llave-secreta"
+}
+
+resource "aws_security_group" "api" {
+  name = "villa-nube-api"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "api" {
+  ami                    = "ami-0abcdef1234567890"
+  instance_type          = "m5.4xlarge"
+  vpc_security_group_ids = [aws_security_group.api.id]
+}
+
+resource "aws_db_instance" "tramites" {
+  identifier             = "villa-nube-tramites"
+  engine                 = "postgres"
+  instance_class         = "db.m5.large"
+  allocated_storage      = 20
+  username               = "admin"
+  password               = "Admin123"
+  publicly_accessible    = true
+  skip_final_snapshot    = true
+  deletion_protection    = false
+  vpc_security_group_ids = [aws_security_group.api.id]
+}
+
+resource "aws_s3_bucket" "documentos" {
+  bucket = "villa-nube-documentos"
+}
+
+resource "aws_s3_bucket_acl" "documentos" {
+  bucket = aws_s3_bucket.documentos.id
+  acl    = "public-read"
+}
+</script>
+
+<script>
+// ---------------------------------------------------------------- datos de la Parte A
+const CASOS = [
+  {
+    n: 1,
+    titulo: "Una tienda de barrio: una página, un cambio al año",
+    contexto: "Un solo servidor y una sola persona que lo paga y lo mantiene. No hay equipo de plataforma ni dos entornos que sincronizar.",
+    recomendado: "C",
+    grupo: "C",
+    criterios: [
+      "Costo: Terraform no cobra licencia, pero sumar proveedor, estado y carpeta de código para un cambio anual es mantenimiento sin retorno. La consola cuesta cero extra.",
+      "Tiempo para empezar: entrar y cambiar el archivo toma minutos; escribir y probar el código equivalente toma una tarde que nadie reutiliza.",
+      "Quién lo mantiene: una sola persona sabe cómo está configurado. Enseñarle Terraform para usarlo una vez al año cuesta más que un runbook de cinco pasos.",
+      "Riesgo de error humano: es bajo solo si el cambio está escrito; antes de tocar, snapshot y runbook. Sin runbook, este criterio jugaría en contra de C."
+    ],
+    gerente: "Unos minutos de trabajo una vez al año, sin herramientas nuevas. Si el cambio se rompe, se restaura el snapshot: el costo real es la hora de la persona.",
+    seguridad: "Solo el dueño tiene credenciales, con MFA, y el proveedor deja auditoría. No hay revisión por pares ni historial en Git: por eso el runbook y el snapshot son obligatorios. Si entra una segunda persona o el sitio mueve dinero, el voto cambia a S o T."
+  },
+  {
+    n: 2,
+    titulo: "Villa Nube: tres entornos iguales y tres personas cada semana",
+    contexto: "Desarrollo, pruebas y producción deben parecerse. Tres personas tocan la infraestructura cada semana y los errores se descubren tarde.",
+    recomendado: "T",
+    grupo: "T",
+    criterios: [
+      "Repetir igual: un módulo y un archivo de entorno por ambiente producen los tres entornos con el mismo código, como en el Ejercicio 6.",
+      "Riesgo de error humano: el plan se lee antes de aplicar y muestra qué se reemplaza; evita el puerto o el nombre mal escrito a las once de la noche.",
+      "Saber quién cambió qué y cuándo: el código vive en Git, con autor, fecha, revisión y pull request. Es la respuesta directa a la pregunta de seguridad.",
+      "Quién lo mantiene: con tres personas el conocimiento deja de estar en una cabeza; el módulo es documentación viva y el estado remoto con bloqueo evita pisarse.",
+      "Facilidad para deshacer: se revierte el commit y se vuelve a aplicar; el plan muestra cómo queda y se puede destruir un entorno completo sin olvidar recursos."
+    ],
+    gerente: "La primera semana cuesta aprender y ordenar; después cada cambio tarda minutos y se revisa antes. El estado remoto cuesta centavos al mes. Lo caro es el error de un viernes: un reemplazo no leído puede borrar la base de producción.",
+    seguridad: "Permisos por rol en la nube, estado remoto cifrado con bloqueo, cambios solo por pull request con aprobación y auditoría del proveedor. Terraform no da seguridad solo: hay que configurar esas piezas, pero deja el cambio escrito y revisable."
+  },
+  {
+    n: 3,
+    titulo: "Un emprendimiento: dos semanas y nadie sabe Terraform",
+    contexto: "Una idea por validar, dos semanas, sin cuenta de nube grande y sin experiencia en Terraform. El objetivo es aprender del cliente, no montar plataforma.",
+    recomendado: "S",
+    grupo: "S",
+    criterios: [
+      "Tiempo para empezar: un script con docker build y docker run se escribe hoy y se ejecuta hoy; aprender Terraform, estado y proveedores se come la mitad del plazo.",
+      "Costo: cero herramientas nuevas y cero horas de formación; el dinero se va en validar la idea.",
+      "Repetir igual: el script ejecuta los mismos comandos en el mismo orden, mejor que dictarlos a mano y olvidar un -e o un puerto.",
+      "Riesgo de error humano: menor que la consola, aunque no muestra un plan; se escribe con set -e y se prueba en un entorno desechable.",
+      "Quién lo mantiene: cualquiera que lea bash; no hay estado ni archivo secreto que cuidar."
+    ],
+    gerente: "Un par de horas de script y el servidor más pequeño disponible. En dos semanas el entregable es la idea probada, no la infraestructura perfecta.",
+    seguridad: "Una sola persona con usuario propio (no la cuenta raíz), secretos en variables de entorno y el script en un repositorio privado. No hay plan ni auditoría fina; se acepta porque no hay datos sensibles. Al entrar datos de clientes o una segunda persona, se migra a T."
+  }
+];
+
+const LETRAS = { C: "consola, a mano", S: "un script con comandos", T: "Terraform" };
+const contCasos = document.getElementById("casos");
+
+CASOS.forEach(c => {
+  const art = document.createElement("article");
+  art.className = "caso";
+  art.style.setProperty("--c", `var(--${c.n === 1 ? "naranja" : c.n === 2 ? "verde" : "cian"})`);
+
+  const cab = document.createElement("div");
+  cab.className = "caso-cab";
+  const num = document.createElement("div");
+  num.className = "num";
+  num.textContent = String(c.n);
+  const h3 = document.createElement("h3");
+  h3.textContent = c.titulo;
+  cab.append(num, h3);
+
+  const p = document.createElement("p");
+  p.textContent = c.contexto;
+
+  const votos = document.createElement("div");
+  votos.className = "votos";
+  votos.setAttribute("role", "group");
+  votos.setAttribute("aria-label", `Vota en el caso ${c.n}`);
+  ["C", "S", "T"].forEach(letra => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "voto";
+    b.dataset.voto = letra;
+    const fuerte = document.createElement("b");
+    fuerte.textContent = letra;
+    const env = document.createElement("span");
+    env.innerHTML = `<small>${LETRAS[letra]}</small>`;
+    b.append(fuerte, env);
+    votos.appendChild(b);
+  });
+
+  const res = document.createElement("div");
+  res.className = "resultado";
+  res.hidden = true;
+
+  art.append(cab, p, votos, res);
+  contCasos.appendChild(art);
+
+  votos.addEventListener("click", e => {
+    const b = e.target.closest(".voto");
+    if (!b) return;
+    const elegido = b.dataset.voto;
+    const acierta = elegido === c.recomendado;
+    votos.querySelectorAll(".voto").forEach(x => x.classList.toggle("on", x === b));
+    art.classList.add("respondido");
+
+    res.hidden = false;
+    res.innerHTML = "";
+    const veredicto = document.createElement("div");
+    veredicto.className = "veredicto";
+    veredicto.innerHTML = `<span class="sello">Tu voto: ${elegido}</span><span class="sello" style="background:var(--muted)">En la mesa: ${c.grupo}</span><small>${acierta ? "Coincides con el argumento que ganó." : "Válido, pero mira los criterios: el argumento que ganó fue " + c.grupo + "."}</small>`;
+
+    const ul = document.createElement("ul");
+    ul.className = "criterios";
+    c.criterios.forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+
+    const preg = document.createElement("div");
+    preg.className = "preguntas";
+    const g = document.createElement("div");
+    g.className = "pregunta g";
+    g.innerHTML = "<b>Pregunta el gerente</b>";
+    g.append(document.createTextNode(c.gerente));
+    const s = document.createElement("div");
+    s.className = "pregunta s";
+    s.innerHTML = "<b>Pregunta seguridad</b>";
+    s.append(document.createTextNode(c.seguridad));
+    preg.append(g, s);
+
+    res.append(veredicto, ul, preg);
+  });
+});
+
+// ---------------------------------------------------------------- datos de la Parte B
+const PROBLEMAS = [
+  {
+    id: 1, linea: "11-12", desde: 11, hasta: 12,
+    titulo: "Credenciales de AWS escritas en el código",
+    problema: "El provider lleva access_key y secret_key en texto plano. Todo lo que está en el repositorio es público para quien tenga acceso, hoy o dentro de tres años.",
+    riesgo: "Las llaves quedan en Git y en el estado de Terraform. Cualquiera con el repositorio puede crear recursos y gastar en tu cuenta, aunque después borres las líneas: el historial las conserva.",
+    arreglo: `provider "aws" {
+  region = var.region
+  # Sin claves: AWS_PROFILE, variables de entorno
+  # o un rol IAM/OIDC en el pipeline.
+}`
+  },
+  {
+    id: 2, linea: "22", desde: 18, hasta: 23,
+    titulo: "SSH abierto a todo internet",
+    problema: "El puerto 22 acepta conexiones desde 0.0.0.0/0. Es la puerta clásica de los escaneos automáticos.",
+    riesgo: "Fuerza bruta y intentos de intrusión todos los días. Un servidor con contraseña débil o una llave mal gestionada termina comprometido.",
+    arreglo: `# Sin ingress de 22 desde internet.
+# Entrar por VPN, bastión o SSM Session Manager.
+# Si es inevitable, limitar a una IP conocida:
+# cidr_blocks = ["203.0.113.10/32"]`
+  },
+  {
+    id: 3, linea: "29", desde: 25, hasta: 30,
+    titulo: "PostgreSQL expuesto a todo internet",
+    problema: "El puerto 5432 de la base está abierto a 0.0.0.0/0. Una base de datos nunca debería escuchar al mundo.",
+    riesgo: "Es el escenario clásico de fuga de datos: escaneo, prueba de credenciales débiles y extracción de la tabla de trámites. Además, la base comparte el security group de la API.",
+    arreglo: `resource "aws_security_group" "db" {
+  name = "villa-nube-db"
+  ingress {
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.api.id]
+  }
+}
+# Base en subred privada, sin ruta a internet.`
+  },
+  {
+    id: 4, linea: "36", desde: 32, hasta: 37,
+    titulo: "API abierta al mundo y sin TLS",
+    problema: "El 8080 acepta tráfico de cualquier IP y no hay capa de cifrado ni balanceador delante.",
+    riesgo: "El tráfico viaja sin cifrar y el servidor recibe ataques directos. Sin ALB no hay certificado, ni protección DDoS básica, ni forma de escalar.",
+    arreglo: `resource "aws_security_group" "api" {
+  name = "villa-nube-api"
+  ingress {
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+}
+# El ALB escucha 443 con certificado ACM.`
+  },
+  {
+    id: 5, linea: "41", desde: 41, hasta: 41,
+    titulo: "AMI inventada y fija",
+    problema: "ami-0abcdef1234567890 no es una AMI real. Aunque lo fuera, una AMI fija envejece y no se puede reproducir en otra región.",
+    riesgo: "El apply falla en el mejor caso. En el peor, mañana la AMI se retira y el plan deja de funcionar sin que nadie haya tocado el código.",
+    arreglo: `data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+}
+
+ami = data.aws_ami.ubuntu.id`
+  },
+  {
+    id: 6, linea: "42", desde: 42, hasta: 42,
+    titulo: "Una instancia enorme para empezar",
+    problema: "m5.4xlarge tiene 16 vCPU y 64 GB de RAM. Para una API recién nacida es como alquilar un camión para llevar una carta.",
+    riesgo: "La factura mensual se multiplica sin necesidad. El dinero que se va en cómputo no se invierte en validar el producto.",
+    arreglo: `instance_type = "t3.micro"
+# Subir a t3.small o más solo cuando las métricas
+# de CPU y memoria lo justifiquen.`
+  },
+  {
+    id: 7, linea: "49", desde: 49, hasta: 50,
+    titulo: "Base sobredimensionada y sin respaldos",
+    problema: "db.m5.large para 20 GB de datos y sin backup_retention_period. Se paga capacidad que no se usa y no hay copia automática.",
+    riesgo: "Costo mensual alto y, ante un borrado o una corrupción, no hay respaldo para restaurar. Los trámites se pierden.",
+    arreglo: `instance_class          = "db.t3.micro"
+allocated_storage       = 20
+backup_retention_period = 7
+storage_encrypted       = true`
+  },
+  {
+    id: 8, linea: "51-52", desde: 51, hasta: 52,
+    titulo: "Usuario admin y contraseña Admin123",
+    problema: "La credencial maestra de la base está en texto plano, es corta y usa una palabra predecible.",
+    riesgo: "Queda en Git y en el estado. Con la base públicamente accesible, es cuestión de tiempo que alguien pruebe admin/Admin123.",
+    arreglo: `username                    = "villa_app"
+manage_master_user_password = true
+# RDS genera y guarda la contraseña en Secrets Manager.
+# Alternativa: variable "db_password" { sensitive = true }`
+  },
+  {
+    id: 9, linea: "53", desde: 53, hasta: 53,
+    titulo: "La base es públicamente accesible",
+    problema: "publicly_accessible = true le da a la base una dirección alcanzable desde internet.",
+    riesgo: "Aunque el security group filtre, cualquier error en una regla deja la base al descubierto. La defensa en profundidad exige que ni siquiera tenga ruta pública.",
+    arreglo: `publicly_accessible = false
+# Base en subredes privadas, con un DB subnet group.
+# La API la alcanza dentro de la VPC.`
+  },
+  {
+    id: 10, linea: "54", desde: 54, hasta: 54,
+    titulo: "Sin snapshot final al destruir",
+    problema: "skip_final_snapshot = true hace que Terraform borre la base sin guardar una última copia.",
+    riesgo: "Un destroy, un reemplazo por cambio de versión o un error de tipeo elimina los datos para siempre. No hay botón de deshacer.",
+    arreglo: `skip_final_snapshot       = false
+final_snapshot_identifier = "villa-nube-tramites-final"`
+  },
+  {
+    id: 11, linea: "55", desde: 55, hasta: 55,
+    titulo: "Sin protección contra borrado",
+    problema: "deletion_protection = false deja la base indefensa ante un destroy accidental.",
+    riesgo: "Un comando en la terminal equivocada, o un apply que reemplaza el recurso, se lleva la base de trámites sin pedir confirmación extra.",
+    arreglo: `deletion_protection = true
+# Para borrar de verdad: cambiarlo a false en un cambio
+# revisado, aplicar y después destruir.`
+  },
+  {
+    id: 12, linea: "56", desde: 56, hasta: 56,
+    titulo: "La base comparte el security group de la API",
+    problema: "El mismo grupo que abre 22, 5432 y 8080 para la API se aplica a la base. No hay separación de responsabilidades.",
+    riesgo: "Cualquier regla que se agregue para la API queda abierta también para la base. Un error de configuración se propaga a los datos.",
+    arreglo: `vpc_security_group_ids = [aws_security_group.db.id]
+# SG de la base: 5432 solo desde el SG de la API.
+# SG de la API: 8080 solo desde el SG del ALB.`
+  },
+  {
+    id: 13, linea: "59-61", desde: 59, hasta: 61,
+    titulo: "Bucket sin cifrado, versiones ni bloqueo público",
+    problema: "El bucket tiene un nombre fijo y no declara cifrado, versionado ni public access block. Los valores por defecto no alcanzan para datos de ciudadanos.",
+    riesgo: "El nombre puede estar ocupado en otra cuenta; los documentos quedan sin cifrar en reposo y sin historial. Un borrado accidental no se puede recuperar.",
+    arreglo: `data "aws_caller_identity" "actual" {}
+
+resource "aws_s3_bucket" "documentos" {
+  bucket = "villa-nube-documentos-\${data.aws_caller_identity.actual.account_id}"
+}
+
+resource "aws_s3_bucket_versioning" "documentos" {
+  bucket = aws_s3_bucket.documentos.id
+  versioning_configuration { status = "Enabled" }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "documentos" {
+  bucket = aws_s3_bucket.documentos.id
+  rule {
+    apply_server_side_encryption_by_default { sse_algorithm = "AES256" }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "documentos" {
+  bucket                  = aws_s3_bucket.documentos.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}`
+  },
+  {
+    id: 14, linea: "63-66", desde: 63, hasta: 66,
+    titulo: "Documentos públicos por ACL",
+    problema: "aws_s3_bucket_acl con public-read hace que cada objeto sea legible por cualquiera que tenga la URL. Además, las ACL están en desuso.",
+    riesgo: "Los documentos de los ciudadanos quedan expuestos: alcanza con adivinar o compartir un enlace. Es una fuga de datos por diseño.",
+    arreglo: `# Eliminar aws_s3_bucket_acl.
+resource "aws_s3_bucket_ownership_controls" "documentos" {
+  bucket = aws_s3_bucket.documentos.id
+  rule { object_ownership = "BucketOwnerEnforced" }
+}
+
+# El acceso se da con una política IAM al rol de la API,
+# nunca con una ACL pública.`
+  }
+];
+
+// ---------------------------------------------------------------- visor de código
+const fuente = document.getElementById("fuenteIA").textContent.replace(/^\n/, "").replace(/\n$/, "");
+const LINEAS = fuente.split("\n");
+const codigo = document.getElementById("codigoIA");
+const porLinea = {};
+PROBLEMAS.forEach(p => {
+  for (let n = p.desde; n <= p.hasta; n++) porLinea[n] = p;
+});
+
+const fragmento = document.createDocumentFragment();
+LINEAS.forEach((txt, i) => {
+  const n = i + 1;
+  const p = porLinea[n];
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = p ? "linea mala" : "linea";
+  el.dataset.n = String(n);
+  if (p) el.dataset.p = String(p.id);
+  const num = document.createElement("span");
+  num.className = "num";
+  num.textContent = String(n);
+  const code = document.createElement("span");
+  code.className = "txt";
+  code.textContent = txt === "" ? " " : txt;
+  el.append(num, code);
+  fragmento.appendChild(el);
+});
+codigo.appendChild(fragmento);
+
+const chips = document.getElementById("chips");
+PROBLEMAS.forEach(p => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.dataset.p = String(p.id);
+  const ln = document.createElement("span");
+  ln.className = "ln";
+  ln.textContent = "L" + p.linea;
+  const t = document.createElement("span");
+  t.textContent = p.titulo;
+  b.append(ln, t);
+  chips.appendChild(b);
+});
+
+const dBadge = document.getElementById("dBadge");
+const dLin = document.getElementById("dLin");
+const dTitulo = document.getElementById("dTitulo");
+const dProblema = document.getElementById("dProblema");
+const dRiesgo = document.getElementById("dRiesgo");
+const dArreglo = document.getElementById("dArreglo");
+let actual = null;
+
+function seleccionar(p, hacerScroll) {
+  actual = p;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.p === String(p.id)));
+  document.querySelectorAll(".linea").forEach(l => {
+    const suyo = l.dataset.p === String(p.id);
+    l.classList.toggle("sel", suyo);
+  });
+  dBadge.textContent = "Problema " + p.id + " de 14";
+  dLin.textContent = "línea" + (p.linea.includes("-") ? "s " : " ") + p.linea + " del archivo";
+  dTitulo.textContent = p.titulo;
+  dProblema.textContent = p.problema;
+  dRiesgo.textContent = p.riesgo;
+  dArreglo.textContent = p.arreglo;
+  if (hacerScroll) {
+    const primera = codigo.querySelector(`.linea[data-p="${p.id}"]`);
+    if (primera) codigo.scrollTo({ top: primera.offsetTop - 90, behavior: "smooth" });
+  }
+}
+
+codigo.addEventListener("click", e => {
+  const l = e.target.closest(".linea.mala");
+  if (!l) return;
+  const p = PROBLEMAS.find(x => x.id === Number(l.dataset.p));
+  if (p) seleccionar(p, false);
+});
+
+chips.addEventListener("click", e => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  const p = PROBLEMAS.find(x => x.id === Number(c.dataset.p));
+  if (p) seleccionar(p, true);
+});
+
+// solo problemas / ver todo
+const btnSolo = document.getElementById("soloMalas");
+const btnTodo = document.getElementById("verTodo");
+let soloMalas = true;
+function aplicarFiltro() {
+  document.querySelectorAll(".linea").forEach(l => {
+    const ocultar = soloMalas && !l.classList.contains("mala");
+    l.classList.toggle("off", ocultar);
+  });
+  btnSolo.classList.toggle("on", soloMalas);
+  btnTodo.classList.toggle("on", !soloMalas);
+}
+btnSolo.addEventListener("click", () => { soloMalas = true; aplicarFiltro(); });
+btnTodo.addEventListener("click", () => { soloMalas = false; aplicarFiltro(); });
+aplicarFiltro();
+
+// ---------------------------------------------------------------- copiar
+document.getElementById("copiar").addEventListener("click", async e => {
+  const boton = e.currentTarget;
+  const texto = document.getElementById("entregable").innerText;
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch (_) {
+    const t = document.createElement("textarea");
+    t.value = texto;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
+  boton.textContent = "¡Copiado!";
+  setTimeout(() => { boton.textContent = "Copiar respuestas"; }, 1800);
+});
+
+// ---------------------------------------------------------------- tema
+const raiz = document.documentElement;
+try { const t = localStorage.getItem("tema-ej8"); if (t) raiz.dataset.theme = t; } catch (e) {}
+document.getElementById("tema").addEventListener("click", () => {
+  const oscuro = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.theme = oscuro ? "light" : "dark";
+  try { localStorage.setItem("tema-ej8", raiz.dataset.theme); } catch (e) {}
+});
+
+// ---------------------------------------------------------------- aparecer al bajar
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("visto"); obs.unobserve(e.target); }
+}), { threshold: .06 });
+document.querySelectorAll(".revelar").forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
