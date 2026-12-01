@@ -1,0 +1,29 @@
+# Ejercicio 5 · Completa el módulo · SOLUCIÓN
+# Los 8 espacios completados con el banco de palabras (cada palabra una vez).
+# Comparado con ../../infra-local/modules/servicio-web/main.tf: coincide.
+# Termina en .solucion para que Terraform no lo lea.
+
+# 1. La imagen (equivale a docker build)
+resource "docker_image" "app" {
+  name         = "${var.nombre}:${var.version_app}"
+  keep_locally = true
+
+  build {
+    context = var.carpeta_app
+  }
+}
+
+# 2. El contenedor (equivale a docker run)
+resource "docker_container" "app" {
+  # Pista: el nombre debe distinguir desarrollo de pruebas
+  name  = "${var.nombre}-${var.entorno}"
+  image = docker_image.app.image_id
+
+  ports {
+    internal = var.puerto_interno   # dónde escucha la app DENTRO del contenedor
+    external = var.puerto_externo   # por dónde entras TÚ desde el navegador
+  }
+
+  # Convierte el mapa de configuración en la lista "CLAVE=valor" que espera Docker
+  env = [for clave, valor in var.variables_app : "${clave}=${valor}"]
+}
