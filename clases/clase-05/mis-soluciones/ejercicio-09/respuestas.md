@@ -102,9 +102,9 @@ otro.
 ## Antes de la Clase 6
 
 - [x] **Mi archivo `.tfvars` está en el repositorio:** `clases/clase-05/infra-local/proyectos/biblioteca-barrio.tfvars`.
-- [ ] **La sección «Cómo se crea el entorno» y el `ADR-001`:** los preparan los ejercicios 7 y 8 de esta
-      misma carpeta de soluciones, en paralelo. Antes de la Clase 6 hay que confirmar que ambos quedaron
-      en GitHub.
+- [x] **La sección «Cómo se crea el entorno» y el `ADR-001`:** ya integrados en
+      [`proyectos/biblioteca-barrio/README.md`](../../../../proyectos/biblioteca-barrio/README.md) y
+      [`proyectos/biblioteca-barrio/docs/adr/ADR-001.md`](../../../../proyectos/biblioteca-barrio/docs/adr/ADR-001.md).
 - [x] **Sé cuál es la versión estable:** `1.0.0`.
 - [x] **Sé cómo se ve:** en `version_app = "1.0.0"` del `.tfvars`, en la etiqueta de la imagen
       `biblioteca-barrio:1.0.0` y en la salida `imagen` de Terraform. En la página **no** se ve, porque

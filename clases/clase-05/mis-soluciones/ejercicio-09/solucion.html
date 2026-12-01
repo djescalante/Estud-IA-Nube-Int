@@ -504,7 +504,7 @@ Cambia con: terraform workspace select desarrollo</pre>
           <li><span class="ico">✓</span><div><b>Archivo del proyecto:</b> <code>proyectos/biblioteca-barrio.tfvars</code> tiene <code>version_app = "1.0.0"</code>.</div></li>
           <li><span class="ico">✓</span><div><b>Etiqueta de la imagen:</b> <code>biblioteca-barrio:1.0.0</code> (la salida <code>imagen</code> del apply y <code>docker image ls</code>).</div></li>
           <li><span class="ico">✓</span><div><b>El servicio responde:</b> <code>GET http://localhost:8081/</code> devuelve <code>200</code> y el título «Biblioteca La Esquina · Catálogo».</div></li>
-          <li><span class="ico pend">!</span><div><b>La sección «Cómo se crea el entorno» y el <code>ADR-001</code>:</b> los preparan los ejercicios 7 y 8 en paralelo; hay que confirmar que estén en GitHub antes de la clase.</div></li>
+          <li><span class="ico">✓</span><div><b>La sección «Cómo se crea el entorno» y el <code>ADR-001</code>:</b> ya integrados en <a href="../../../../proyectos/biblioteca-barrio/README.md"><code>proyectos/biblioteca-barrio/README.md</code></a> y <a href="../../../../proyectos/biblioteca-barrio/docs/adr/ADR-001.md"><code>proyectos/biblioteca-barrio/docs/adr/ADR-001.md</code></a>.</div></li>
         </ul>
       </div>
     </div>
@@ -645,8 +645,9 @@ terraform workspace new desarrollo.
 
 ANTES DE LA CLASE 6
 [x] El .tfvars está en el repositorio: proyectos/biblioteca-barrio.tfvars.
-[ ] La sección "Cómo se crea el entorno" y el ADR-001 los preparan los
-    ejercicios 7 y 8 en paralelo; confirmar que estén en GitHub antes de clase.
+[x] La sección "Cómo se crea el entorno" y el ADR-001 ya integrados:
+    proyectos/biblioteca-barrio/README.md (sección "Cómo se crea el entorno")
+    y proyectos/biblioteca-barrio/docs/adr/ADR-001.md.
 [x] La versión estable es 1.0.0: version_app en biblioteca-barrio.tfvars y
     etiqueta de imagen biblioteca-barrio:1.0.0.
 [x] La página NO tiene /salud: nginx responde 404 en http://localhost:8081/salud.
