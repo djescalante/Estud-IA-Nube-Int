@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dos entornos, un código</title>
+<meta name="description" content="Clase 5 · Ejercicio 6 · Solución visual: un código, dos entornos y la memoria de Terraform">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --panel-2:#f0eee9; --ink:#15151a; --muted:#5d5d68; --line:#dedbd3;
+  --naranja:#f26b1d; --magenta:#c2307a; --verde:#5b9a12; --cian:#0a8fb0; --rojo:#d33b3b; --amarillo:#c99400;
+  --naranja-s:#fde7d9; --magenta-s:#f8dcea; --verde-s:#e4f2d2; --cian-s:#d6f0f7; --rojo-s:#fadcdc; --amarillo-s:#fbf0cf;
+  --code-bg:#14151b; --code-ink:#e8e6e1; --code-dim:#8a8aa0;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+    --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+    --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+    --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+  --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+  --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+  --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+h3{margin:0 0 6px}
+.kicker{font:700 12px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);margin-bottom:12px}
+.lead{color:var(--muted);max-width:700px;margin:0 0 26px;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--naranja);color:#fff}
+.btn.sec{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.07)}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{font-weight:900;font-size:18px;letter-spacing:-.02em;flex:none}
+.logo b{color:var(--naranja)}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:var(--panel-2);color:var(--ink)}
+.tema{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none;font-size:16px}
+
+/* portada */
+.hero{position:relative;overflow:hidden;padding:72px 0 60px;border-top:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,7.4vw,80px);line-height:.95;margin:0 0 18px;font-weight:900;letter-spacing:-.04em;max-width:860px}
+.hero h1 span{background:linear-gradient(90deg,var(--cian),var(--naranja));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:19px;color:var(--muted);max-width:620px;margin:0 0 30px}
+.circuito{position:absolute;right:-40px;top:30px;width:520px;max-width:60vw;opacity:.5;pointer-events:none;z-index:0}
+.circuito path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700;animation:traza 2.4s ease forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);min-width:130px}
+.stat b{display:block;font-size:34px;font-weight:900;line-height:1}
+.stat span{color:var(--muted);font-size:13px;font-weight:600}
+
+/* diagrama de entornos */
+.diagrama svg{width:100%;height:auto;display:block}
+.diagrama text{font-family:"JetBrains Mono",monospace}
+.flujo{stroke-dasharray:6 8;animation:corre 1.2s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-28}}
+.latido{animation:late 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes late{50%{transform:scale(1.35);opacity:.6}}
+
+/* terminal */
+.term{background:var(--code-bg);border-radius:16px;overflow:hidden;border:1px solid #23242e;box-shadow:var(--shadow)}
+.term .barra{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b1c24;color:#9a9ab0;font:600 12px "JetBrains Mono",monospace}
+.term .barra i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term pre{margin:0;padding:14px 16px 18px;overflow-x:auto;color:var(--code-ink);font:13px/1.7 "JetBrains Mono",monospace}
+.pr{color:#9ece6a} .c{color:var(--code-dim)} .ok{color:#9ece6a;font-weight:700} .er{color:#ff7a7a;font-weight:700} .am{color:#e0af68} .az{color:#7dcfff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:600}
+.check .ck{flex:none;width:24px;height:24px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-size:14px}
+
+/* guardia */
+.guardia{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.puerta{position:relative;border-radius:22px;padding:22px;border:2px solid var(--c);background:var(--cs);transition:all .35s}
+.puerta .fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.etq{font:700 14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;background:var(--panel);border:2px solid var(--line)}
+.etq.ws{border-color:var(--naranja)} .etq.ar{border-color:var(--cian)}
+.vs{font:900 22px Inter,sans-serif;color:var(--rojo)}
+.sello{display:inline-flex;align-items:center;gap:10px;font:900 20px Inter,sans-serif;color:var(--c);margin:6px 0 10px}
+.sello .ico{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:22px}
+.interruptor{display:flex;align-items:center;gap:12px;margin:16px 0 0;cursor:pointer;user-select:none;font-weight:700}
+.interruptor input{display:none}
+.interruptor .riel{width:54px;height:30px;border-radius:99px;background:var(--verde);position:relative;transition:background .25s;flex:none}
+.interruptor .riel::after{content:"";position:absolute;top:3px;left:27px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .25s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.interruptor input:checked + .riel{background:var(--rojo)}
+.interruptor input:checked + .riel::after{left:3px}
+.danos{display:none;margin-top:14px;gap:10px;flex-direction:column}
+.sin .danos{display:flex}
+.dano{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--rojo);border-radius:12px;padding:10px 12px;font-size:14px}
+.dano b{display:block}
+.dano code{font-size:12.5px}
+.sin .puerta{animation:temblor .5s ease}
+@keyframes temblor{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* paso 3: clasificar */
+.clasif{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dato{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);cursor:pointer;position:relative;min-height:150px;transition:transform .2s}
+.dato:hover{transform:translateY(-3px)}
+.dato .q{font-weight:800;font-size:16px;margin-bottom:8px}
+.dato .tap{color:var(--muted);font-size:13px}
+.dato .r{display:none}
+.dato.abierto .tap{display:none}
+.dato.abierto .r{display:block;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.pill{display:inline-block;font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:99px;color:#fff;background:var(--c);margin-bottom:8px}
+.dato .arch{font:12px/1.5 "JetBrains Mono",monospace;color:var(--muted);word-break:break-word}
+.dato.abierto{border:2px solid var(--c)}
+.botonera{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;margin-top:18px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tabla tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+
+/* paso 4: estado */
+.estado{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.buscar{display:flex;flex-direction:column;gap:10px}
+.lupa{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font:700 15px "JetBrains Mono",monospace;color:var(--ink)}
+.lupa.on{border-color:var(--c);background:var(--cs)}
+.lupa i{font-style:normal;font-size:18px}
+.lupa small{display:block;font:500 12px Inter,sans-serif;color:var(--muted)}
+.json pre{max-height:420px}
+.json .ln{display:block;padding:0 6px;border-radius:5px;transition:background .3s}
+.json .ln.hl{background:color-mix(in srgb,var(--c) 32%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.json .num{display:inline-block;width:34px;color:#5b5d70;user-select:none}
+.k1{color:#7dcfff}.s1{color:#9ece6a}.n1{color:#ff9e64}
+.explica{margin-top:12px;min-height:72px}
+.aviso{display:flex;gap:12px;margin-top:18px;background:var(--amarillo-s);border:2px solid var(--amarillo);border-radius:16px;padding:14px 16px}
+.aviso .ico{font-size:22px;line-height:1}
+
+/* paso 5: equipo */
+.equipo svg{width:100%;height:auto;display:block}
+.equipo text{font-family:Inter,sans-serif}
+.respuestas-5{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.r5{border-radius:16px;padding:16px;background:var(--cs);border:2px solid var(--c)}
+.r5 .n{font:900 30px Inter,sans-serif;color:var(--c);line-height:1}
+
+/* paso 6 */
+.limpia{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.paso6{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.paso6 .n{font:900 13px Inter,sans-serif;color:var(--muted);letter-spacing:.1em}
+.paso6 code{display:block;font-size:12.5px;margin:8px 0;word-break:break-word}
+.paso6 .res{color:var(--verde);font-weight:800;font-size:14px}
+
+/* entrega */
+.entrega .term pre{max-height:520px}
+.copiar{margin-left:auto;padding:6px 12px;font-size:12px}
+
+.dos>*,.guardia>*,.estado>*,.respuestas-5>*,.limpia>*{min-width:0}
+.etq{overflow-wrap:anywhere}
+footer{padding:40px 0 64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.revelar{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.revelar.visto{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .dos,.guardia,.estado,.respuestas-5,.limpia{grid-template-columns:1fr}
+  .circuito{opacity:.2}
+  .term pre{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revelar{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="logo">Estud-<b>IA</b></div>
+    <nav class="nav">
+      <a href="#p1">1 · Pruebas</a>
+      <a href="#p2">2 · Guardia</a>
+      <a href="#p3">3 · Qué cambia</a>
+      <a href="#p4">4 · Memoria</a>
+      <a href="#p5">5 · Equipo</a>
+      <a href="#p6">6 · Limpia</a>
+      <a href="#entrega">Entrega</a>
+    </nav>
+    <button class="tema" id="tema" aria-label="Cambiar tema claro u oscuro">◐</button>
+  </div>
+</div>
+
+<!-- ============================================================ PORTADA -->
+<header class="hero">
+  <svg class="circuito" viewBox="0 0 520 300" aria-hidden="true">
+    <path d="M30 150 H180 L240 70 H520" stroke="var(--cian)"/>
+    <path d="M30 150 H180 L240 230 H520" stroke="var(--naranja)" style="animation-delay:.3s"/>
+    <circle cx="30" cy="150" r="13" fill="var(--magenta)"/>
+    <circle cx="520" cy="70" r="13" fill="var(--cian)"/>
+    <circle cx="520" cy="230" r="13" fill="var(--naranja)"/>
+  </svg>
+  <div class="wrap">
+    <div class="kicker">Clase 5 · Ejercicio 6 · Solución</div>
+    <h1>Un código, <span>dos entornos</span> y su memoria</h1>
+    <p>El mismo Terraform crea desarrollo y pruebas sin que choquen. Una guardia evita mezclar los entornos, y el estado recuerda todo… incluso lo que no debería ver nadie.</p>
+    <div class="stats">
+      <div class="stat"><b style="color:var(--naranja)">1</b><span>código</span></div>
+      <div class="stat"><b style="color:var(--cian)">2</b><span>entornos encendidos</span></div>
+      <div class="stat"><b style="color:var(--verde)">6</b><span>recursos creados</span></div>
+      <div class="stat"><b style="color:var(--rojo)">1</b><span>guardia que salva datos</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ PASO 1 -->
+<section id="p1">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 1 · Crea el entorno de pruebas</div>
+    <h2>El mismo código, otro workspace</h2>
+    <p class="lead">Solo cambian el archivo del entorno y el workspace. Cada workspace tiene su propio estado, así que Terraform crea un segundo juego de recursos sin tocar el primero.</p>
+    <div class="panel diagrama">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Un mismo código con dos archivos de entorno, dos workspaces y dos contenedores">
+        <defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="10" y="120" width="220" height="90" rx="14" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="120" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">El MISMO código</text>
+        <text x="120" y="182" text-anchor="middle" font-size="12" fill="var(--muted)">módulo + villa-nube.tfvars</text>
+        <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#pt)" class="flujo">
+          <path d="M230 150 C280 150 280 70 318 70"/><path d="M230 180 C280 180 280 260 318 260"/>
+          <path d="M540 70 H588"/><path d="M540 260 H588"/><path d="M760 70 H798"/><path d="M760 260 H798"/>
+        </g>
+        <rect x="320" y="30" width="220" height="80" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="430" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">desarrollo.tfvars</text>
+        <text x="430" y="88" text-anchor="middle" font-size="12" fill="var(--muted)">8081 · LOG_LEVEL=DEBUG</text>
+        <rect x="320" y="220" width="220" height="80" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="430" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">pruebas.tfvars</text>
+        <text x="430" y="278" text-anchor="middle" font-size="12" fill="var(--muted)">8082 · LOG_LEVEL=INFO</text>
+        <rect x="590" y="30" width="170" height="80" rx="12" fill="var(--verde)"/>
+        <text x="675" y="62" text-anchor="middle" font-size="12" fill="#fff">workspace</text>
+        <text x="675" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">desarrollo</text>
+        <rect x="590" y="220" width="170" height="80" rx="12" fill="var(--verde)"/>
+        <text x="675" y="252" text-anchor="middle" font-size="12" fill="#fff">workspace</text>
+        <text x="675" y="278" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">pruebas</text>
+        <rect x="800" y="30" width="190" height="80" rx="12" fill="var(--cian)"/>
+        <circle cx="822" cy="52" r="6" fill="#fff" class="latido"/>
+        <text x="895" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">villa-nube-</text>
+        <text x="895" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">desarrollo</text>
+        <text x="895" y="100" text-anchor="middle" font-size="12" fill="#fff">localhost:8081</text>
+        <rect x="800" y="220" width="190" height="80" rx="12" fill="var(--naranja)"/>
+        <circle cx="822" cy="242" r="6" fill="#fff" class="latido"/>
+        <text x="895" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">villa-nube-</text>
+        <text x="895" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">pruebas</text>
+        <text x="895" y="290" text-anchor="middle" font-size="12" fill="#fff">localhost:8082</text>
+        <text x="675" y="168" text-anchor="middle" font-size="12" fill="var(--muted)">cada workspace = su propio estado</text>
+      </svg>
+    </div>
+    <div class="dos">
+      <div class="term">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; infra-local</div>
+<pre><span class="pr">$</span> terraform workspace new pruebas
+<span class="ok">Created and switched to workspace "pruebas"!</span>
+
+<span class="pr">$</span> terraform apply -var-file=proyectos/villa-nube.tfvars \
+    -var-file=entornos/pruebas.tfvars
+<span class="ok">Apply complete! Resources: 3 added, 0 changed, 0 destroyed.</span>
+
+Outputs:
+contenedor = <span class="am">"villa-nube-pruebas"</span>
+entorno    = <span class="am">"pruebas"</span>
+imagen     = <span class="am">"villa-nube:1.0.0"</span>
+url        = <span class="am">"http://localhost:8082"</span>
+volumen    = <span class="am">"villa-nube-pruebas-datos"</span></pre>
+      </div>
+      <div>
+        <div class="term">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; docker</div>
+<pre><span class="pr">$</span> docker ps
+NAMES                   PORTS
+<span class="az">villa-nube-pruebas</span>      0.0.0.0:<span class="am">8082</span>-&gt;8080/tcp
+<span class="az">villa-nube-desarrollo</span>   0.0.0.0:<span class="am">8081</span>-&gt;8080/tcp
+
+<span class="pr">$</span> terraform workspace list
+  default
+  desarrollo
+<span class="ok">* pruebas</span>   <span class="c">← el asterisco es donde estás</span></pre>
+        </div>
+        <div class="check"><span class="ck">✓</span>docker ps muestra dos contenedores, en 8081 y 8082.</div>
+        <div class="check"><span class="ck">✓</span>workspace list muestra desarrollo y * pruebas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 2 -->
+<section id="p2">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 2 · Provoca el error de la guardia</div>
+    <h2>La guardia que salvó los datos de pruebas</h2>
+    <p class="lead">Estando en el workspace <code>pruebas</code> pedimos el plan con el archivo de <b>desarrollo</b>. Mueve el interruptor para ver lo que habría pasado sin la guardia (lo comprobamos de verdad, quitándola por un momento).</p>
+    <div class="guardia" id="zonaGuardia">
+      <div>
+        <div class="puerta" id="puerta" style="--c:var(--verde);--cs:var(--verde-s)">
+          <div class="fila"><span class="etq ws">workspace: pruebas</span><span class="vs">≠</span><span class="etq ar">entornos/desarrollo.tfvars</span></div>
+          <div class="sello" id="sello"><span class="ico">✋</span><span id="selloTxt">Terraform se niega</span></div>
+          <div id="textoPuerta">La guardia de <code>outputs.tf</code> compara <code>terraform.workspace</code> con <code>var.entorno</code>. No coinciden: el plan se detiene <b>antes</b> de tocar nada.</div>
+          <div class="danos">
+            <div class="dano"><span>💥</span><div><b>Se borra el volumen de pruebas</b><code>docker_volume.datos[0] must be replaced</code> · las solicitudes de pruebas se pierden</div></div>
+            <div class="dano"><span>🔁</span><div><b>El contenedor de pruebas se renombra</b><code>"villa-nube-pruebas" -&gt; "villa-nube-desarrollo"</code></div></div>
+            <div class="dano"><span>⚔️</span><div><b>Choca con desarrollo</b><code>external = 8082 -&gt; 8081</code> · el nombre y el puerto ya los usa el entorno de desarrollo real</div></div>
+            <div class="dano"><span>📉</span><div><b>Plan: 2 to add, 0 to change, 2 to destroy.</b>Y el apply fallaría a mitad de camino, con pruebas ya borrado</div></div>
+          </div>
+        </div>
+        <label class="interruptor"><input type="checkbox" id="sinGuardia"><span class="riel"></span><span id="lblInt">Guardia activada</span></label>
+      </div>
+      <div class="term">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; <span id="tituloTerm">con la guardia</span></div>
+<pre id="conGuardiaPre"><span class="pr">$</span> terraform plan -var-file=proyectos/villa-nube.tfvars \
+    -var-file=entornos/desarrollo.tfvars
+
+<span class="er">Error: Module output value precondition failed</span>
+
+  on outputs.tf line 27, in output "entorno":
+  27:   condition = terraform.workspace == var.entorno
+    │ terraform.workspace is <span class="am">"pruebas"</span>
+    │ var.entorno is <span class="am">"desarrollo"</span>
+
+<span class="er">Estás en el workspace "pruebas" pero usaste el
+archivo del entorno "desarrollo". Cambia con:
+terraform workspace select desarrollo</span></pre>
+<pre id="sinGuardiaPre" hidden><span class="pr">$</span> terraform plan ...  <span class="c"># SIN la guardia</span>
+
+<span class="er"># module.servicio.docker_container.app must be replaced</span>
+  ~ name     = "villa-nube-pruebas"
+            -&gt; <span class="er">"villa-nube-desarrollo"</span> <span class="c"># forces replacement</span>
+  ~ external = 8082 -&gt; <span class="er">8081</span>         <span class="c"># forces replacement</span>
+
+<span class="er"># module.servicio.docker_volume.datos[0] must be replaced</span>
+  ~ name     = "villa-nube-pruebas-datos"
+            -&gt; <span class="er">"villa-nube-desarrollo-datos"</span>
+
+<span class="er">Plan: 2 to add, 0 to change, 2 to destroy.</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 3 -->
+<section id="p3">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 3 · ¿Qué cambia entre entornos y qué no?</div>
+    <h2>Igual en todos, o propio de cada uno</h2>
+    <p class="lead">Piensa tu respuesta y toca cada tarjeta para voltearla. Lo que es <b>igual</b> va en el archivo del proyecto; lo que <b>cambia</b>, en el archivo del entorno; los <b>secretos</b>, en ninguno.</p>
+    <div class="botonera"><button class="btn pri" id="voltear">Voltear todas</button><button class="btn sec" id="tapar">Taparlas otra vez</button></div>
+    <div class="clasif" id="clasif"></div>
+
+    <h3 style="margin-top:28px">Mi proyecto: Biblioteca La Esquina</h3>
+    <div class="scroll">
+    <table class="tabla">
+      <tr><th>Dato</th><th>¿Igual o cambia?</th><th>¿En qué archivo va?</th></tr>
+      <tr><td>El Dockerfile, el sitio y <code>libros.json</code></td><td><b style="color:var(--verde)">Igual</b></td><td><code>proyectos/biblioteca-barrio</code> (lo señala <code>carpeta_app</code> en <code>biblioteca-barrio.tfvars</code>)</td></tr>
+      <tr><td>El puerto en tu computador</td><td><b style="color:var(--naranja)">Cambia</b>: 8081 / 8082</td><td><code>entornos/*.tfvars</code> (<code>puerto_externo</code>)</td></tr>
+      <tr><td>El puerto dentro del contenedor</td><td><b style="color:var(--verde)">Igual</b>: 80 (nginx)</td><td><code>biblioteca-barrio.tfvars</code> (<code>puerto_interno</code>)</td></tr>
+      <tr><td>El nivel de detalle de los registros</td><td><b style="color:var(--naranja)">Cambia</b> en el archivo, pero nginx no lee <code>LOG_LEVEL</code></td><td><code>entornos/*.tfvars</code></td></tr>
+      <tr><td>Contraseñas</td><td>No tiene</td><td>Es un sitio estático, sin base de datos</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 4 -->
+<section id="p4">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 4 · Abre la memoria de Terraform</div>
+    <h2>Lo que recuerda <code style="color:var(--magenta)">terraform.tfstate</code></h2>
+    <p class="lead">Un fragmento real de <code>ejercicios/estado/estado-ejemplo.json</code>. Toca cada búsqueda, como si usaras Ctrl+F.</p>
+    <div class="estado">
+      <div class="buscar">
+        <button class="lupa" data-b="env" style="--c:var(--rojo);--cs:var(--rojo-s)"><i>🔍</i><span>"env"<small>línea 69</small></span></button>
+        <button class="lupa" data-b="external" style="--c:var(--cian);--cs:var(--cian-s)"><i>🔍</i><span>"external"<small>línea 130</small></span></button>
+        <button class="lupa" data-b="serial" style="--c:var(--naranja);--cs:var(--naranja-s)"><i>🔍</i><span>"serial"<small>línea 4</small></span></button>
+        <div class="panel explica" id="explica">Elige una búsqueda.</div>
+      </div>
+      <div class="term json">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; estado-ejemplo.json</div>
+        <pre id="jsonPre"></pre>
+      </div>
+    </div>
+    <div class="aviso"><span class="ico">⚠️</span><div><b>El estado guarda todo en texto plano.</b> Si en <code>variables_app</code> hubiera una contraseña, aparecería igual que <code>DIAS_VIGENCIA_DOCUMENTO=90</code>. Por eso el <code>.gitignore</code> del repositorio excluye <code>*.tfstate</code>, <code>*.tfstate.*</code> y <code>terraform.tfstate.d/</code>, y el estado se trata como información sensible.</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 5 -->
+<section id="p5">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 5 · ¿Y en un equipo?</div>
+    <h2>Un estado compartido, con candado</h2>
+    <p class="lead">Lo que dice <code>aws-opcional/backend.tf.ejemplo</code>: el estado sale de tu computador y vive en un bucket S3; mientras alguien aplica, los demás esperan.</p>
+    <div class="panel equipo">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Ana aplica y tiene el candado; Luis espera; el estado vive en un bucket S3">
+        <defs><marker id="pt2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--verde)"/></marker>
+        <marker id="pt3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--rojo)"/></marker></defs>
+        <!-- Ana -->
+        <circle cx="110" cy="80" r="34" fill="var(--verde)"/><text x="110" y="88" text-anchor="middle" font-size="24" fill="#fff" font-weight="800">A</text>
+        <text x="110" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Ana</text>
+        <text x="110" y="160" text-anchor="middle" font-size="12" fill="var(--muted)">terraform apply</text>
+        <!-- Luis -->
+        <circle cx="110" cy="220" r="34" fill="var(--rojo)"/><text x="110" y="228" text-anchor="middle" font-size="24" fill="#fff" font-weight="800">L</text>
+        <text x="110" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Luis</text>
+        <text x="110" y="294" text-anchor="middle" font-size="12" fill="var(--muted)">terraform apply</text>
+        <path d="M150 80 C300 80 360 130 560 130" stroke="var(--verde)" stroke-width="3" fill="none" class="flujo" marker-end="url(#pt2)"/>
+        <path d="M150 220 C300 220 360 180 470 180" stroke="var(--rojo)" stroke-width="3" fill="none" stroke-dasharray="4 6" marker-end="url(#pt3)"/>
+        <text x="300" y="70" font-size="13" fill="var(--verde)" font-weight="700">tiene el candado</text>
+        <text x="270" y="240" font-size="13" fill="var(--rojo)" font-weight="700">espera: el estado está bloqueado</text>
+        <!-- candado -->
+        <g class="latido"><rect x="478" y="160" width="40" height="34" rx="6" fill="var(--amarillo)"/><path d="M486 160 v-10 a12 12 0 0 1 24 0 v10" stroke="var(--amarillo)" stroke-width="5" fill="none"/></g>
+        <text x="498" y="220" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">.tflock</text>
+        <!-- bucket -->
+        <path d="M570 70 H900 L870 250 H600 Z" fill="var(--cian-s)" stroke="var(--cian)" stroke-width="3"/>
+        <ellipse cx="735" cy="70" rx="165" ry="20" fill="var(--cian)"/>
+        <text x="735" y="120" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">Bucket S3 compartido</text>
+        <text x="735" y="148" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">villa-nube/documentos/</text>
+        <text x="735" y="166" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">terraform.tfstate</text>
+        <text x="735" y="196" text-anchor="middle" font-size="12" fill="var(--muted)">cifrado · con versiones</text>
+        <text x="735" y="222" text-anchor="middle" font-size="11" font-family="JetBrains Mono" fill="var(--muted)">env:/pruebas/… por workspace</text>
+      </svg>
+    </div>
+    <div class="respuestas-5">
+      <div class="r5" style="--c:var(--cian);--cs:var(--cian-s)"><div class="n">1</div><b>¿Dónde se guarda el estado?</b><p style="margin:6px 0 0">En un <b>bucket S3 compartido</b> (<code>bucket = "CAMBIA-nombre-del-bucket-de-estados"</code>), en la ruta <code>villa-nube/documentos/terraform.tfstate</code>, cifrado (<code>encrypt = true</code>). Con workspaces, cada entorno va en su propia ruta: <code>env:/pruebas/…</code>.</p></div>
+      <div class="r5" style="--c:var(--amarillo);--cs:var(--amarillo-s)"><div class="n">2</div><b>¿Qué hace <code>use_lockfile = true</code>?</b><p style="margin:6px 0 0">Mientras alguien hace <code>plan</code> o <code>apply</code>, Terraform crea un archivo <b><code>.tflock</code></b> junto al estado. Si otra persona intenta cambiar lo mismo, Terraform la detiene hasta que el primero termine. Funciona desde Terraform 1.10 y reemplaza la antigua tabla de DynamoDB.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 6 -->
+<section id="p6">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 6 · Limpia</div>
+    <h2>Los dos entornos, destruidos</h2>
+    <p class="lead">Primero pruebas (donde estás), luego cambias de workspace y destruyes desarrollo.</p>
+    <div class="limpia">
+      <div class="paso6"><div class="n">1 · PRUEBAS</div><code>terraform destroy -var-file=proyectos/villa-nube.tfvars -var-file=entornos/pruebas.tfvars</code><div class="res">✓ Destroy complete! Resources: 3 destroyed.</div></div>
+      <div class="paso6"><div class="n">2 · CAMBIO DE WORKSPACE</div><code>terraform workspace select desarrollo</code><div class="res">✓ Switched to workspace "desarrollo".</div></div>
+      <div class="paso6"><div class="n">3 · DESARROLLO</div><code>terraform destroy -var-file=proyectos/villa-nube.tfvars -var-file=entornos/desarrollo.tfvars</code><div class="res">✓ Destroy complete! Resources: 3 destroyed.</div></div>
+    </div>
+    <div class="check" style="margin-top:16px"><span class="ck">✓</span>docker ps ya no muestra contenedores de Villa Nube.</div>
+  </div>
+</section>
+
+<!-- ============================================================ ENTREGA -->
+<section id="entrega" class="entrega">
+  <div class="wrap revelar">
+    <div class="kicker">Para entregar al profe</div>
+    <h2>Todas las respuestas, listas para copiar</h2>
+    <p class="lead">Las respuestas de los 6 pasos en texto. Cópialas y pégalas en el chat o en tu entrega.</p>
+    <div class="term">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; ejercicio-6.txt
+        <button class="btn pri copiar" id="copiar">Copiar respuestas</button></div>
+<pre id="entregable">EJERCICIO 6 · UN CÓDIGO, DOS ENTORNOS Y SU MEMORIA
+(ejecutado de verdad en clases/clase-05/infra-local)
+
+PASO 1 · Entorno de pruebas con el mismo código
+$ terraform workspace new pruebas
+Created and switched to workspace "pruebas"!
+$ terraform apply -var-file=proyectos/villa-nube.tfvars -var-file=entornos/pruebas.tfvars
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+$ docker ps
+villa-nube-pruebas      0.0.0.0:8082->8080/tcp
+villa-nube-desarrollo   0.0.0.0:8081->8080/tcp
+$ terraform workspace list
+  default / desarrollo / * pruebas
+[x] Dos contenedores (8081 y 8082)   [x] desarrollo y * pruebas
+
+PASO 2 · La guardia
+Error: Module output value precondition failed
+Estás en el workspace "pruebas" pero usaste el archivo del entorno "desarrollo".
+¿Qué habría pasado sin ella? Terraform usaría el estado de pruebas con los datos
+de desarrollo: Plan: 2 to add, 0 to change, 2 to destroy. Reemplazaría el
+contenedor de pruebas por uno llamado villa-nube-desarrollo en el puerto 8081 y
+BORRARÍA el volumen villa-nube-pruebas-datos (se pierden los datos de pruebas).
+Además el apply chocaría con el contenedor de desarrollo real (mismo nombre y
+puerto). La guardia lo detiene en el plan, antes de tocar nada.
+
+PASO 3 · ¿Qué cambia entre entornos? (Villa Nube)
+- Dockerfile y código ............ IGUAL  · clases/clase-04/villa-nube (carpeta_app en proyectos/villa-nube.tfvars)
+- Puerto en tu computador ........ CAMBIA · 8081 / 8082 · entornos/*.tfvars (puerto_externo)
+- Regla de días de vigencia ...... IGUAL  · 90 · proyectos/villa-nube.tfvars (variables_app)
+- Nivel de registros ............. CAMBIA · DEBUG / INFO · entornos/*.tfvars (variables_entorno)
+- Contraseña de la base de datos . CAMBIA · en NINGUNO: fuera del código (TF_VAR_..., secrets de
+                                    GitHub o gestor de secretos). Aun así queda en el estado.
+Mi proyecto (Biblioteca La Esquina): el sitio, el Dockerfile y libros.json son iguales
+(proyectos/biblioteca-barrio); cambia el puerto 8081/8082 (entornos/*.tfvars); el puerto
+interno 80 es igual; no tiene contraseñas (sitio estático, sin base de datos).
+
+PASO 4 · La memoria (ejercicios/estado/estado-ejemplo.json)
+- "env" (línea 69): ["DIAS_VIGENCIA_DOCUMENTO=90", "ENTORNO=desarrollo", "LOG_LEVEL=DEBUG"]
+  Toda la configuración de la app, en texto plano.
+- "external" (línea 130): 8081, junto a "internal": 8080 → es el -p 8081:8080.
+- "serial" (línea 4): 4. La versión del estado: sube con cada cambio guardado.
+Por eso el estado no se sube a GitHub (.gitignore: *.tfstate, terraform.tfstate.d/).
+
+PASO 5 · ¿Y en un equipo? (aws-opcional/backend.tf.ejemplo)
+1. En un bucket S3 compartido, ruta villa-nube/documentos/terraform.tfstate,
+   cifrado (encrypt = true). Con workspaces: env:/pruebas/...
+2. use_lockfile = true crea un archivo .tflock junto al estado mientras alguien
+   hace plan o apply; si otra persona intenta cambiar lo mismo, Terraform la
+   detiene hasta que el primero termine (Terraform 1.10 o más nuevo).
+
+PASO 6 · Limpieza
+Destroy complete! Resources: 3 destroyed.  (pruebas)
+Switched to workspace "desarrollo".
+Destroy complete! Resources: 3 destroyed.  (desarrollo)
+[x] docker ps ya no muestra contenedores de Villa Nube.</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Estud-IA · Arquitectura en la nube · Nivel intermedio · Clase 5 · Ejercicio 6. Salidas reales de Terraform. Material de apoyo generado con asistencia de IA.</div>
+</footer>
+
+<script>
+// ---------------------------------------------------------------- paso 2: interruptor
+const sinG = document.getElementById("sinGuardia");
+sinG.addEventListener("change", () => {
+  const sin = sinG.checked;
+  const zona = document.getElementById("zonaGuardia");
+  const puerta = document.getElementById("puerta");
+  zona.classList.toggle("sin", sin);
+  puerta.style.setProperty("--c", sin ? "var(--rojo)" : "var(--verde)");
+  puerta.style.setProperty("--cs", sin ? "var(--rojo-s)" : "var(--verde-s)");
+  document.getElementById("sello").querySelector(".ico").textContent = sin ? "!" : "✋";
+  document.getElementById("selloTxt").textContent = sin ? "Sin guardia: Terraform obedece" : "Terraform se niega";
+  document.getElementById("textoPuerta").innerHTML = sin
+    ? "Sin la guardia, Terraform usa el <b>estado de pruebas</b> con los <b>datos de desarrollo</b>. Esto dijo el plan:"
+    : "La guardia de <code>outputs.tf</code> compara <code>terraform.workspace</code> con <code>var.entorno</code>. No coinciden: el plan se detiene <b>antes</b> de tocar nada.";
+  document.getElementById("lblInt").textContent = sin ? "Guardia quitada" : "Guardia activada";
+  document.getElementById("conGuardiaPre").hidden = sin;
+  document.getElementById("sinGuardiaPre").hidden = !sin;
+  document.getElementById("tituloTerm").textContent = sin ? "sin la guardia (comprobado)" : "con la guardia";
+  if (sin){ zona.classList.remove("sin"); void zona.offsetWidth; zona.classList.add("sin"); }
+});
+
+// ---------------------------------------------------------------- paso 3: tarjetas
+const DATOS = [
+  {q:"El Dockerfile y el código", r:"Igual", c:"--verde", arch:"clases/clase-04/villa-nube · lo señala carpeta_app en proyectos/villa-nube.tfvars"},
+  {q:"El puerto en tu computador", r:"Cambia", c:"--naranja", arch:"entornos/desarrollo.tfvars (8081) y entornos/pruebas.tfvars (8082) · puerto_externo"},
+  {q:"La regla de los días de vigencia", r:"Igual", c:"--verde", arch:"proyectos/villa-nube.tfvars · variables_app · DIAS_VIGENCIA_DOCUMENTO = 90"},
+  {q:"El nivel de detalle de los registros", r:"Cambia", c:"--naranja", arch:"entornos/*.tfvars · variables_entorno · DEBUG en desarrollo, INFO en pruebas"},
+  {q:"La contraseña de la base de datos", r:"Secreto", c:"--rojo", arch:"En NINGUNO de los dos: fuera del código (TF_VAR_…, secrets de GitHub, gestor de secretos). Cambia por entorno, y aun así queda en el estado."}
+];
+const clasif = document.getElementById("clasif");
+DATOS.forEach(d => {
+  const el = document.createElement("div");
+  el.className = "dato"; el.tabIndex = 0;
+  el.style.setProperty("--c", `var(${d.c})`);
+  el.innerHTML = `<div class="q"></div><div class="tap">¿Igual, cambia o secreto? Toca para ver.</div><div class="r"><span class="pill"></span><div class="arch"></div></div>`;
+  el.querySelector(".q").textContent = d.q;
+  el.querySelector(".pill").textContent = d.r;
+  el.querySelector(".arch").textContent = d.arch;
+  const tog = () => el.classList.toggle("abierto");
+  el.addEventListener("click", tog);
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
+  clasif.appendChild(el);
+});
+document.getElementById("voltear").addEventListener("click", () => document.querySelectorAll(".dato").forEach((d,k) => setTimeout(() => d.classList.add("abierto"), k*110)));
+document.getElementById("tapar").addEventListener("click", () => document.querySelectorAll(".dato").forEach(d => d.classList.remove("abierto")));
+
+// ---------------------------------------------------------------- paso 4: estado
+const JSON_LINEAS = [
+  [1,'{'],
+  [2,'  "version": 4,'],
+  [3,'  "terraform_version": "1.17.2",'],
+  [4,'  "serial": 4,', "serial"],
+  [5,'  "lineage": "efb6d364-b592-30ea-95c0-7f7aa4869d32",'],
+  [null,'  …'],
+  [null,'          "name": "villa-nube-desarrollo",'],
+  [null,'          …'],
+  [69,'            "env": [', "env"],
+  [70,'              "DIAS_VIGENCIA_DOCUMENTO=90",', "env"],
+  [71,'              "ENTORNO=desarrollo",', "env"],
+  [72,'              "LOG_LEVEL=DEBUG"', "env"],
+  [73,'            ],', "env"],
+  [null,'            …'],
+  [128,'            "ports": [', "external"],
+  [129,'              {', "external"],
+  [130,'                "external": 8081,', "external"],
+  [131,'                "internal": 8080,', "external"],
+  [132,'                "ip": "0.0.0.0",', "external"],
+  [133,'                "protocol": "tcp"', "external"],
+  [134,'              }', "external"],
+  [null,'  …'],
+  [null,'}']
+];
+const EXPL = {
+  env: ['var(--rojo)', '<b>"env"</b> · línea 69<br>Toda la configuración de la app, <b>en texto plano</b>: <code>DIAS_VIGENCIA_DOCUMENTO=90</code>, <code>ENTORNO=desarrollo</code>, <code>LOG_LEVEL=DEBUG</code>. Una contraseña aparecería aquí igual.'],
+  external: ['var(--cian)', '<b>"external"</b> · línea 130<br><code>8081</code>, junto a <code>"internal": 8080</code>. Es exactamente el <code>-p 8081:8080</code> de la Clase 3.'],
+  serial: ['var(--naranja)', '<b>"serial"</b> · línea 4<br><code>4</code>: la versión del estado. Sube cada vez que Terraform guarda un cambio. Con <code>"lineage"</code> evita confundir o pisar estados.']
+};
+function pinta(t){
+  return t.replace(/("[^"]*")(\s*:)/g,'<span class="k1">$1</span>$2')
+          .replace(/(:\s*)("[^"]*")/g,'$1<span class="s1">$2</span>')
+          .replace(/^(\s*)("[^"]*")(,?)$/,'$1<span class="s1">$2</span>$3')
+          .replace(/(:\s*)(\d+)/g,'$1<span class="n1">$2</span>');
+}
+const jsonPre = document.getElementById("jsonPre");
+jsonPre.innerHTML = JSON_LINEAS.map(([n,t,b]) =>
+  `<span class="ln" data-b="${b||""}"><span class="num">${n ?? ""}</span>${pinta(t.replace(/&/g,"&amp;").replace(/</g,"&lt;"))}</span>`).join("");
+document.querySelectorAll(".lupa").forEach(btn => btn.addEventListener("click", () => {
+  const b = btn.dataset.b, [c, txt] = EXPL[b];
+  document.querySelectorAll(".lupa").forEach(x => x.classList.toggle("on", x === btn));
+  document.querySelectorAll("#jsonPre .ln").forEach(l => { const on = l.dataset.b === b; l.classList.toggle("hl", on); l.style.setProperty("--c", c); });
+  const primera = document.querySelector(`#jsonPre .ln[data-b="${b}"]`);
+  if (primera) jsonPre.scrollTo({top: primera.offsetTop - 40, behavior:"smooth"});
+  document.getElementById("explica").innerHTML = txt;
+}));
+
+// ---------------------------------------------------------------- copiar
+document.getElementById("copiar").addEventListener("click", async e => {
+  const texto = document.getElementById("entregable").innerText;
+  try { await navigator.clipboard.writeText(texto); }
+  catch (_) { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  e.target.textContent = "¡Copiado!"; setTimeout(() => e.target.textContent = "Copiar respuestas", 1800);
+});
+
+// ---------------------------------------------------------------- tema
+const raiz = document.documentElement;
+try { const t = localStorage.getItem("tema-ej6"); if (t) raiz.dataset.theme = t; } catch(e){}
+document.getElementById("tema").addEventListener("click", () => {
+  const oscuro = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.theme = oscuro ? "light" : "dark";
+  try { localStorage.setItem("tema-ej6", raiz.dataset.theme); } catch(e){}
+});
+
+// ---------------------------------------------------------------- aparecer al bajar
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("visto"); obs.unobserve(e.target); } }), {threshold:.06});
+document.querySelectorAll(".revelar").forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
