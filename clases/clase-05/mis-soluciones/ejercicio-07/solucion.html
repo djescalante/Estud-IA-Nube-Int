@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu proyecto como código</title>
+<meta name="description" content="Clase 5 · Ejercicio 7 · Solución visual: Biblioteca La Esquina descrita en Terraform">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f26b1d'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --panel-2:#f0eee9; --ink:#15151a; --muted:#5d5d68; --line:#dedbd3;
+  --naranja:#f26b1d; --magenta:#c2307a; --verde:#5b9a12; --cian:#0a8fb0; --rojo:#d33b3b; --amarillo:#c99400;
+  --naranja-s:#fde7d9; --magenta-s:#f8dcea; --verde-s:#e4f2d2; --cian-s:#d6f0f7; --rojo-s:#fadcdc; --amarillo-s:#fbf0cf;
+  --code-bg:#14151b; --code-ink:#e8e6e1; --code-dim:#8a8aa0;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+    --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+    --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+    --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e0f13; --panel:#17181f; --panel-2:#1f2029; --ink:#efede8; --muted:#a3a3b2; --line:#2c2d38;
+  --naranja:#ff8a3d; --magenta:#f06aa9; --verde:#9ad14b; --cian:#3cc4e6; --rojo:#ff6b6b; --amarillo:#f5c542;
+  --naranja-s:#3a2315; --magenta-s:#3a1a2b; --verde-s:#22301a; --cian-s:#123039; --rojo-s:#3a1c1c; --amarillo-s:#3a3014;
+  --code-bg:#0a0b0f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+h3{margin:0 0 6px}
+.kicker{font:700 12px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta);margin-bottom:12px}
+.lead{color:var(--muted);max-width:700px;margin:0 0 26px;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--naranja);color:#fff}
+.btn.sec{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.07)}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{font-weight:900;font-size:18px;letter-spacing:-.02em;flex:none}
+.logo b{color:var(--naranja)}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:var(--panel-2);color:var(--ink)}
+.tema{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none;font-size:16px}
+
+/* portada */
+.hero{position:relative;overflow:hidden;padding:72px 0 60px;border-top:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,7.4vw,80px);line-height:.95;margin:0 0 18px;font-weight:900;letter-spacing:-.04em;max-width:860px}
+.hero h1 span{background:linear-gradient(90deg,var(--cian),var(--naranja));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:19px;color:var(--muted);max-width:620px;margin:0 0 30px}
+.circuito{position:absolute;right:-40px;top:30px;width:520px;max-width:60vw;opacity:.5;pointer-events:none;z-index:0}
+.circuito path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700;animation:traza 2.4s ease forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);min-width:130px}
+.stat b{display:block;font-size:34px;font-weight:900;line-height:1}
+.stat span{color:var(--muted);font-size:13px;font-weight:600}
+
+/* diagrama */
+.diagrama svg{width:100%;height:auto;display:block}
+.diagrama text{font-family:"JetBrains Mono",monospace}
+.flujo{stroke-dasharray:6 8;animation:corre 1.2s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-28}}
+.latido{animation:late 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes late{50%{transform:scale(1.35);opacity:.6}}
+
+/* terminal */
+.term{background:var(--code-bg);border-radius:16px;overflow:hidden;border:1px solid #23242e;box-shadow:var(--shadow)}
+.term .barra{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b1c24;color:#9a9ab0;font:600 12px "JetBrains Mono",monospace}
+.term .barra i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term pre{margin:0;padding:14px 16px 18px;overflow-x:auto;color:var(--code-ink);font:13px/1.7 "JetBrains Mono",monospace}
+.pr{color:#9ece6a} .c{color:var(--code-dim)} .ok{color:#9ece6a;font-weight:700} .er{color:#ff7a7a;font-weight:700} .am{color:#e0af68} .az{color:#7dcfff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:600}
+.check .ck{flex:none;width:24px;height:24px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-size:14px}
+
+/* paso 1: archivo */
+.archivo{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.codigo{background:var(--code-bg);border-radius:16px;border:1px solid #23242e;overflow:hidden;box-shadow:var(--shadow)}
+.codigo .barra{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b1c24;color:#9a9ab0;font:600 12px "JetBrains Mono",monospace}
+.codigo .barra i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.codigo pre{margin:0;padding:10px 0 14px;overflow-x:auto;font:12.5px/1.9 "JetBrains Mono",monospace;color:var(--code-ink)}
+.ln{display:block;padding:0 14px;cursor:pointer;border-left:4px solid transparent;transition:background .2s,border-color .2s}
+.ln:hover{background:#1c1d26}
+.ln.on{background:#1f2130;border-left-color:var(--naranja)}
+.ln .num{display:inline-block;width:26px;color:#5b5d70;user-select:none}
+.k{color:#7dcfff} .s{color:#9ece6a} .n{color:#ff9e64}
+.explica{margin-top:12px;min-height:96px}
+.explica .et{font:800 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ficha{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.ficha b{color:var(--ink)}
+
+/* paso 2: plan */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.paso{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.paso .n{font:900 12px Inter,sans-serif;color:var(--muted);letter-spacing:.1em}
+.paso code{display:block;font-size:12px;margin:6px 0;word-break:break-word}
+.paso .res{color:var(--verde);font-weight:800;font-size:13px}
+
+/* paso 4: simulador */
+.sim{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.interruptor{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.ver{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;font:700 15px "JetBrains Mono",monospace;color:var(--ink)}
+.ver.on{border-color:var(--naranja);background:var(--naranja-s);color:var(--ink)}
+.resumen{display:grid;gap:10px}
+.tarjeta{border-radius:16px;padding:14px 16px;border:2px solid var(--c);background:var(--cs);min-width:0}
+.tarjeta .t{font:800 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+.tarjeta b{font-size:17px}
+.sim .term pre{max-height:430px}
+
+/* aws */
+.preguntas{display:grid;gap:12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0;box-shadow:var(--shadow);overflow:hidden}
+summary{cursor:pointer;padding:15px 18px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"?";flex:none;width:26px;height:26px;border-radius:50%;background:var(--cian);color:#fff;display:grid;place-items:center;font:900 14px Inter,sans-serif}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .cuerpo{padding:14px 18px 18px;color:var(--ink);font-size:15px}
+details .cuerpo code{font-size:12.5px;word-break:break-word}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;margin-top:18px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{background:var(--panel-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tabla tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.aviso{display:flex;gap:12px;margin-top:18px;background:var(--amarillo-s);border:2px solid var(--amarillo);border-radius:16px;padding:14px 16px}
+.aviso .ico{font-size:22px;line-height:1}
+
+/* entrega */
+.entrega .term pre{max-height:540px}
+.copiar{margin-left:auto;padding:6px 12px;font-size:12px}
+
+.archivo>*,.dos>*,.pasos>*,.sim>*,.stats>*{min-width:0}
+.term,.codigo{max-width:100%}
+.term pre,.codigo pre{overflow-wrap:normal}
+code{overflow-wrap:anywhere}
+footer{padding:40px 0 64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.revelar{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.revelar.visto{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .archivo,.dos,.pasos,.sim{grid-template-columns:1fr}
+  .circuito{opacity:.2}
+  .term pre,.codigo pre{font-size:12px}
+  .stat{min-width:0;flex:1 1 40%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revelar{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="logo">Estud-<b>IA</b></div>
+    <nav class="nav">
+      <a href="#p0">0 · Proyecto</a>
+      <a href="#p1">1 · Archivo</a>
+      <a href="#p2">2 · Plan</a>
+      <a href="#p3">3 · Apply</a>
+      <a href="#p4">4 · Reemplazo</a>
+      <a href="#p5">5 · README</a>
+      <a href="#aws">Reto AWS</a>
+      <a href="#entrega">Entrega</a>
+    </nav>
+    <button class="tema" id="tema" aria-label="Cambiar tema claro u oscuro">◐</button>
+  </div>
+</div>
+
+<!-- ============================================================ PORTADA -->
+<header class="hero">
+  <svg class="circuito" viewBox="0 0 520 300" aria-hidden="true">
+    <path d="M30 150 H180 L240 70 H520" stroke="var(--cian)"/>
+    <path d="M30 150 H180 L240 230 H520" stroke="var(--naranja)" style="animation-delay:.3s"/>
+    <circle cx="30" cy="150" r="13" fill="var(--magenta)"/>
+    <circle cx="520" cy="70" r="13" fill="var(--cian)"/>
+    <circle cx="520" cy="230" r="13" fill="var(--naranja)"/>
+  </svg>
+  <div class="wrap">
+    <div class="kicker">Clase 5 · Ejercicio 7 · Solución</div>
+    <h1>Tu proyecto <span>como código</span></h1>
+    <p>Biblioteca La Esquina deja de arrancarse con comandos a mano: dos archivos y el mismo módulo de la clase encienden la imagen y el contenedor. Todo se ejecutó de verdad.</p>
+    <div class="stats">
+      <div class="stat"><b style="color:var(--naranja)">2</b><span>recursos creados</span></div>
+      <div class="stat"><b style="color:var(--cian)">1</b><span>imagen nginx</span></div>
+      <div class="stat"><b style="color:var(--verde)">1</b><span>contenedor</span></div>
+      <div class="stat"><b style="color:var(--magenta)">0</b><span>volúmenes</span></div>
+      <div class="stat"><b style="color:var(--rojo)">200</b><span>HTTP en 8081</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ PASO 0 -->
+<section id="p0">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 0 · Elige tu proyecto</div>
+    <h2>Biblioteca La Esquina, sin escribir un Dockerfile nuevo</h2>
+    <p class="lead">El proyecto de práctica ya trae su archivo y su <code>Dockerfile</code>. No hay que completar la plantilla: solo leer lo que dice y comprobar que el plan coincide con lo que esperamos.</p>
+    <div class="panel diagrama">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Dos archivos de entrada alimentan el módulo, que construye una imagen y crea un contenedor publicado en localhost 8081">
+        <defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="10" y="40" width="240" height="90" rx="14" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="130" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">biblioteca-barrio.tfvars</text>
+        <text x="130" y="96" text-anchor="middle" font-size="11.5" fill="var(--muted)">nombre · carpeta_app · 1.0.0</text>
+        <text x="130" y="114" text-anchor="middle" font-size="11.5" fill="var(--muted)">puerto_interno = 80</text>
+
+        <rect x="10" y="200" width="240" height="90" rx="14" fill="var(--panel-2)" stroke="var(--line)"/>
+        <text x="130" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">desarrollo.tfvars</text>
+        <text x="130" y="256" text-anchor="middle" font-size="11.5" fill="var(--muted)">entorno = desarrollo</text>
+        <text x="130" y="274" text-anchor="middle" font-size="11.5" fill="var(--muted)">puerto_externo = 8081</text>
+
+        <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#pt)" class="flujo">
+          <path d="M250 85 C300 85 300 130 336 130"/>
+          <path d="M250 245 C300 245 300 200 336 200"/>
+          <path d="M580 165 H626"/>
+          <path d="M810 140 C850 140 850 100 880 100"/>
+          <path d="M810 190 C850 190 850 230 880 230"/>
+        </g>
+
+        <rect x="340" y="115" width="240" height="100" rx="14" fill="var(--naranja-s)" stroke="var(--naranja)" stroke-width="2"/>
+        <text x="460" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">module servicio-web</text>
+        <text x="460" y="172" text-anchor="middle" font-size="11.5" fill="var(--muted)">imagen + volumen opcional</text>
+        <text x="460" y="190" text-anchor="middle" font-size="11.5" fill="var(--muted)">+ contenedor</text>
+
+        <rect x="630" y="70" width="180" height="70" rx="12" fill="var(--cian)"/>
+        <text x="720" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">docker_image</text>
+        <text x="720" y="122" text-anchor="middle" font-size="11" fill="#fff">biblioteca-barrio:1.0.0</text>
+
+        <rect x="630" y="155" width="180" height="70" rx="12" fill="var(--verde)"/>
+        <text x="720" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">docker_container</text>
+        <text x="720" y="207" text-anchor="middle" font-size="11" fill="#fff">biblioteca-barrio-desarrollo</text>
+
+        <rect x="880" y="65" width="110" height="70" rx="12" fill="var(--panel)" stroke="var(--rojo)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="935" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rojo)">volumen</text>
+        <text x="935" y="112" text-anchor="middle" font-size="10.5" fill="var(--rojo)">ruta_datos = ""</text>
+
+        <rect x="880" y="195" width="110" height="70" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="897" cy="212" r="6" fill="var(--verde)" class="latido"/>
+        <text x="935" y="217" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">tu navegador</text>
+        <text x="935" y="238" text-anchor="middle" font-size="10.5" fill="var(--muted)">:8081 → :80</text>
+
+        <text x="500" y="300" text-anchor="middle" font-size="12" fill="var(--muted)">sin volumen: el sitio no guarda datos, todo viaja dentro de la imagen</text>
+      </svg>
+    </div>
+    <div class="dos">
+      <div class="term">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; el proyecto</div>
+<pre><span class="pr">$</span> cat proyectos/biblioteca-barrio.tfvars
+nombre         = <span class="am">"biblioteca-barrio"</span>
+carpeta_app    = <span class="am">"../../../proyectos/biblioteca-barrio"</span>
+version_app    = <span class="am">"1.0.0"</span>
+puerto_interno = <span class="n">80</span>
+
+<span class="pr">$</span> head -3 Dockerfile
+FROM nginx:alpine
+COPY sitio/ /usr/share/nginx/html/
+EXPOSE <span class="n">80</span></pre>
+      </div>
+      <div>
+        <div class="ficha"><b>¿Por qué no hay volumen?</b><br>El módulo solo crea <code>docker_volume.datos</code> cuando <code>ruta_datos</code> no está vacío. Como este sitio solo sirve archivos, el valor queda en <code>""</code> y el plan muestra <b>2</b> recursos, no 3.</div>
+        <div class="ficha"><b>Lo que no cambia entre entornos</b><br>El código, el <code>Dockerfile</code>, los libros y el puerto interno 80. Eso vive en el archivo del <b>proyecto</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 1 -->
+<section id="p1">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 1 · El archivo del proyecto</div>
+    <h2>Cada línea dice algo, y todo se puede explicar</h2>
+    <p class="lead">Toca una línea del archivo para ver qué significa y de dónde sale el valor que usa el módulo.</p>
+    <div class="archivo">
+      <div>
+        <div class="codigo">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; proyectos/biblioteca-barrio.tfvars</div>
+<pre id="tfPre"><span class="ln" data-k="nombre"><span class="num">2</span><span class="k">nombre</span>         = <span class="s">"biblioteca-barrio"</span></span><span class="ln" data-k="carpeta"><span class="num">3</span><span class="k">carpeta_app</span>    = <span class="s">"../../../proyectos/biblioteca-barrio"</span></span><span class="ln" data-k="version"><span class="num">4</span><span class="k">version_app</span>    = <span class="s">"1.0.0"</span></span><span class="ln" data-k="interno"><span class="num">5</span><span class="k">puerto_interno</span> = <span class="n">80</span></span><span class="ln" data-k="datos"><span class="num">—</span><span class="c">ruta_datos     = ""   # por defecto</span></span><span class="ln" data-k="app"><span class="num">—</span><span class="c">variables_app = {}   # por defecto</span></span></pre>
+        </div>
+      </div>
+      <div>
+        <div class="explica" id="explica">
+          <div class="et">Explicación</div>
+          <p style="margin:0;color:var(--muted)">Elige una línea del archivo.</p>
+        </div>
+        <div class="term" style="margin-top:12px">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; entornos/desarrollo.tfvars</div>
+<pre>entorno        = <span class="am">"desarrollo"</span>
+puerto_externo = <span class="n">8081</span>
+variables_entorno = {
+  LOG_LEVEL = <span class="am">"DEBUG"</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 2 -->
+<section id="p2">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 2 · Formato, validación y plan</div>
+    <h2>Primero se revisa; después se crea</h2>
+    <p class="lead"><code>fmt -check</code> no imprime nada cuando todo está bien: ese silencio es un aprobado. La validación y el plan sí hablan.</p>
+    <div class="pasos">
+      <div class="paso"><div class="n">1 · FORMATO</div><code>terraform fmt -recursive -check</code><div class="res">✓ sin salida: todo formateado</div></div>
+      <div class="paso"><div class="n">2 · VALIDACIÓN</div><code>terraform validate</code><div class="res">✓ Success! The configuration is valid.</div></div>
+      <div class="paso"><div class="n">3 · PLAN</div><code>terraform plan -var-file=…</code><div class="res">✓ Plan: 2 to add, 0 to change, 0 to destroy.</div></div>
+    </div>
+    <div class="term">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; infra-local · desarrollo</div>
+<pre><span class="pr">$</span> terraform workspace select desarrollo
+<span class="ok">Switched to workspace "desarrollo".</span>
+
+<span class="pr">$</span> terraform plan -var-file=proyectos/biblioteca-barrio.tfvars \
+    -var-file=entornos/desarrollo.tfvars
+
+  <span class="az"># module.servicio.docker_container.app will be created</span>
+  <span class="az"># module.servicio.docker_image.app will be created</span>
+
+<span class="ok">Plan: 2 to add, 0 to change, 0 to destroy.</span>
+
+Changes to Outputs:
+  + contenedor = <span class="am">"biblioteca-barrio-desarrollo"</span>
+  + entorno    = <span class="am">"desarrollo"</span>
+  + imagen     = <span class="am">"biblioteca-barrio:1.0.0"</span>
+  + url        = <span class="am">"http://localhost:8081"</span>
+  + volumen    = <span class="am">"sin volumen"</span></pre>
+    </div>
+    <div class="check"><span class="ck">✓</span>Los 2 recursos son la imagen y el contenedor. No aparece ningún volumen.</div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 3 -->
+<section id="p3">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 3 · Apply y prueba de humo</div>
+    <h2>Del plan al navegador, en segundos</h2>
+    <p class="lead">El <code>apply</code> hace lo que el plan anunció y la prueba de humo comprueba lo único que importa: que la página responda.</p>
+    <div class="dos">
+      <div class="term">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; terraform apply</div>
+<pre><span class="pr">$</span> terraform apply \
+    -var-file=proyectos/biblioteca-barrio.tfvars \
+    -var-file=entornos/desarrollo.tfvars
+
+<span class="az">module.servicio.docker_image.app</span>: Creation complete after 1s
+<span class="az">module.servicio.docker_container.app</span>: Creation complete after 0s
+
+<span class="ok">Apply complete! Resources: 2 added, 0 changed, 0 destroyed.</span>
+
+Outputs:
+contenedor = <span class="am">"biblioteca-barrio-desarrollo"</span>
+imagen     = <span class="am">"biblioteca-barrio:1.0.0"</span>
+url        = <span class="am">"http://localhost:8081"</span>
+volumen    = <span class="am">"sin volumen"</span></pre>
+      </div>
+      <div>
+        <div class="term">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; prueba de humo</div>
+<pre><span class="pr">$</span> curl.exe -s -o NUL -w "%{http_code}" \
+    http://localhost:8081/
+<span class="ok">200</span>
+
+<span class="pr">$</span> curl.exe -s http://localhost:8081/ | grep Biblioteca
+<span class="ok">Biblioteca La Esquina</span>
+
+<span class="pr">$</span> docker ps --filter name=biblioteca-barrio
+biblioteca-barrio-desarrollo  0.0.0.0:<span class="am">8081</span>-&gt;80/tcp</pre>
+        </div>
+        <div class="check"><span class="ck">✓</span><code>Apply complete! Resources: 2 added</code>.</div>
+        <div class="check"><span class="ck">✓</span>La página responde <b>200</b> en el puerto 8081.</div>
+        <div class="aviso" style="margin-top:14px"><span class="ico">⚠️</span><div><b>Lo que pasó en la ejecución real:</b> el primer intento chocó con un contenedor viejo del mismo nombre. Se borró con <code>docker rm</code>, se repitió el <code>apply</code> y quedó limpio. Si <code>docker ps -a</code> muestra un contenedor suelto, Terraform no puede reutilizar ese nombre.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 4 -->
+<section id="p4">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 4 · Prueba el reemplazo</div>
+    <h2>Cambia una cosa y lee el plan</h2>
+    <p class="lead">Sin editar ningún archivo: <code>-var version_app=1.1.0</code>. Elige la versión y mira lo que respondería Terraform.</p>
+    <div class="sim">
+      <div>
+        <div class="interruptor">
+          <button class="ver on" data-v="1.0.0">versión 1.0.0</button>
+          <button class="ver" data-v="1.1.0">versión 1.1.0</button>
+        </div>
+        <div class="term">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; <span id="tituloSim">plan · versión 1.0.0</span></div>
+<pre id="simPre"></pre>
+        </div>
+      </div>
+      <div>
+        <div class="resumen" id="simResumen"></div>
+        <div class="ficha" style="margin-top:12px"><b>Ojo con el orden</b><br><code>-var</code> y <code>-var-file</code> se aplican en el orden en que aparecen. Si pones <code>-var</code> antes, el archivo lo pisa y el plan puede decir «No changes». Va <b>después</b> de los dos <code>-var-file</code>.</div>
+      </div>
+    </div>
+    <div class="scroll">
+      <table class="tabla">
+        <tr><th>Lo que cambié</th><th>Lo que el plan dice que hará</th><th>¿Pierdo datos? ¿Se corta el servicio?</th></tr>
+        <tr>
+          <td><code>version_app</code>: 1.0.0 → 1.1.0 (con <code>-var</code>, sin tocar archivos)</td>
+          <td>Reemplaza <b>2 recursos</b>: la imagen <code>biblioteca-barrio:1.1.0</code> y el contenedor (su <code>image</code> cambia y eso <b>obliga</b> el reemplazo: <code># forces replacement</code>). <code>Plan: 2 to add, 0 to change, 2 to destroy</code>. El nombre y el puerto no cambian.</td>
+          <td><b>No pierdo datos</b>: no hay volumen (<code>ruta_datos = ""</code>), todo el contenido viaja en la imagen. <b>Sí se corta el servicio unos segundos</b>: Terraform destruye el contenedor viejo y crea el nuevo (<code>destroy and then create replacement</code>).</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 5 -->
+<section id="p5">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 5 · La sección del README</div>
+    <h2>Que la próxima persona no adivine</h2>
+    <p class="lead">Agregamos al final de <code>proyectos/biblioteca-barrio/README.md</code> la sección «Cómo se crea el entorno», con los comandos y lo que todavía no está como código.</p>
+    <div class="dos">
+      <div class="term">
+        <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; README.md · cómo se crea</div>
+<pre><span class="c">## Cómo se crea el entorno</span>
+
+Requisitos: Docker y Terraform 1.10 o más nuevo.
+
+En la carpeta clases/clase-05/infra-local:
+
+    terraform init
+    terraform workspace new desarrollo
+    terraform apply \
+      -var-file=proyectos/biblioteca-barrio.tfvars \
+      -var-file=entornos/desarrollo.tfvars
+
+El servicio queda en <span class="az">http://localhost:8081</span>.
+Para borrarlo: terraform destroy con los mismos archivos.</pre>
+      </div>
+      <div>
+        <div class="ficha"><b>Qué crea</b><br>La imagen <code>biblioteca-barrio:1.0.0</code> (nginx con <code>sitio/</code> y <code>libros.json</code>) y el contenedor <code>biblioteca-barrio-desarrollo</code>, con el puerto 80 publicado en el 8081. <b>Sin volumen</b>.</div>
+        <div class="ficha"><b>Qué cambia en pruebas</b><br>El puerto externo (8082), el nombre (<code>-pruebas</code>) y <code>LOG_LEVEL</code> (INFO). El código y la imagen son los mismos.</div>
+        <div class="ficha"><b>Qué NO está como código</b><br>Internet, dominio y HTTPS, el servidor o la nube, el pipeline de la imagen y el contenido de <code>libros.json</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ RETO AWS -->
+<section id="aws">
+  <div class="wrap revelar">
+    <div class="kicker">Reto opcional · Plan de AWS sin cuenta</div>
+    <h2>Cuatro recursos, cero cuenta, cero gasto</h2>
+    <p class="lead">Con llaves falsas y <code>-refresh=false</code>, Terraform calcula la intención. Lo ejecutamos: <b>Plan: 4 to add, 0 to change, 0 to destroy</b>.</p>
+    <div class="panel diagrama" style="margin-bottom:18px">
+      <svg viewBox="0 0 1000 240" role="img" aria-label="Un bucket S3 con versionado, cifrado y bloqueo de acceso público">
+        <defs><marker id="pt2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <path d="M300 40 H620 L592 200 H328 Z" fill="var(--cian-s)" stroke="var(--cian)" stroke-width="3"/>
+        <ellipse cx="460" cy="40" rx="160" ry="18" fill="var(--cian)"/>
+        <text x="460" y="92" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">Bucket S3 privado</text>
+        <text x="460" y="118" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">villa-nube-docs-pruebas-…</text>
+        <text x="460" y="142" text-anchor="middle" font-size="12" fill="var(--muted)">(known after apply)</text>
+        <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#pt2)">
+          <path d="M120 70 H292"/><path d="M120 120 H292"/><path d="M120 170 H292"/>
+        </g>
+        <text x="20" y="66" font-size="12" font-weight="700" fill="var(--verde)">versionado</text>
+        <text x="20" y="86" font-size="11" fill="var(--muted)">historial de archivos</text>
+        <text x="20" y="116" font-size="12" font-weight="700" fill="var(--naranja)">cifrado AES256</text>
+        <text x="20" y="136" font-size="11" fill="var(--muted)">datos en reposo</text>
+        <text x="20" y="166" font-size="12" font-weight="700" fill="var(--rojo)">bloqueo público</text>
+        <text x="20" y="186" font-size="11" fill="var(--muted)">nadie de internet</text>
+        <text x="660" y="100" font-size="12" font-weight="700" fill="var(--ink)">Plan: 4 to add</text>
+        <text x="660" y="122" font-size="11" fill="var(--muted)">simulación: no crea nada</text>
+        <text x="660" y="144" font-size="11" fill="var(--muted)">apply fallaría: llaves falsas</text>
+      </svg>
+    </div>
+    <div class="preguntas">
+      <details open>
+        <summary>¿Qué protege cada uno de los 4 recursos?</summary>
+        <div class="cuerpo">
+          <p><b>Bucket S3:</b> es donde viven los documentos; <code>bucket_prefix</code> deja que AWS complete el nombre para que sea único en el mundo.</p>
+          <p><b>Versionado:</b> guarda las versiones anteriores; si alguien sobrescribe o borra, se puede recuperar.</p>
+          <p><b>Cifrado AES256:</b> los archivos se guardan cifrados en disco, no en texto plano.</p>
+          <p><b>Bloqueo de acceso público:</b> impide ACL y políticas públicas: nadie de internet puede leerlo por accidente.</p>
+        </div>
+      </details>
+      <details>
+        <summary>¿Qué valores salen como <code>(known after apply)</code> y por qué?</summary>
+        <div class="cuerpo">El <code>id</code>, el <code>arn</code> y el <b>nombre real del bucket</b> (y el <code>bucket</code> de los otros tres recursos que lo referencian). Terraform no los conoce porque <b>los calcula AWS al crear</b>: con <code>bucket_prefix</code> AWS agrega un sufijo aleatorio. La región sí se conoce (<code>us-east-1</code>) porque está escrita.</div>
+      </details>
+      <details>
+        <summary>¿Qué cambia si usas <code>desarrollo</code>?</summary>
+        <div class="cuerpo">El plan sigue siendo <b>4 to add</b>: la misma estructura. Cambian el prefijo del bucket (<code>villa-nube-docs-desarrollo-</code>) y la etiqueta <code>Entorno</code>. Como el nombre final lo completa AWS, desarrollo y pruebas no se pisan.</div>
+      </details>
+      <details>
+        <summary>¿Por qué <code>apply</code> fallaría?</summary>
+        <div class="cuerpo">Las llaves <code>"falsa"</code> solo permiten <b>calcular</b> el plan sin validarlas (<code>skip_credentials_validation</code> y compañía). Al aplicar, Terraform llama a la API real y AWS rechaza las credenciales (tipo <code>InvalidAccessKeyId</code> / <code>SignatureDoesNotMatch</code>): no crea nada. El pipeline usa este plan para revisar la nube sin cuenta y sin gastar.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASO 6 -->
+<section id="p6">
+  <div class="wrap revelar">
+    <div class="kicker">Paso 6 · Destruye</div>
+    <h2>Dejar el computador como estaba</h2>
+    <p class="lead">Al terminar, <code>destroy</code> con los mismos dos archivos. La imagen se va con el contenedor.</p>
+    <div class="term">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; terraform destroy</div>
+<pre><span class="pr">$</span> terraform destroy \
+    -var-file=proyectos/biblioteca-barrio.tfvars \
+    -var-file=entornos/desarrollo.tfvars
+
+<span class="az">module.servicio.docker_container.app</span>: Destruction complete after 0s
+<span class="az">module.servicio.docker_image.app</span>: Destruction complete after 0s
+
+<span class="ok">Destroy complete! Resources: 2 destroyed.</span>
+
+<span class="pr">$</span> docker ps -a --filter name=biblioteca-barrio
+<span class="c">(sin contenedores biblioteca-barrio-*)</span></pre>
+    </div>
+    <div class="check"><span class="ck">✓</span>No queda ningún contenedor <code>biblioteca-barrio-*</code>.</div>
+  </div>
+</section>
+
+<!-- ============================================================ ENTREGA -->
+<section id="entrega" class="entrega">
+  <div class="wrap revelar">
+    <div class="kicker">Para entregar al profe</div>
+    <h2>Todas las respuestas, listas para copiar</h2>
+    <p class="lead">Los pasos 0 a 6 y el reto de AWS en texto. Cópialos y pégalos en tu entrega.</p>
+    <div class="term">
+      <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; ejercicio-7.txt
+        <button class="btn pri copiar" id="copiar">Copiar respuestas</button></div>
+<pre id="entregable">EJERCICIO 7 · TU PROYECTO COMO CÓDIGO
+Proyecto: Biblioteca La Esquina (proyectos/biblioteca-barrio, nginx, EXPOSE 80)
+Ejecutado de verdad en clases/clase-05/infra-local con Terraform 1.15.7 en contenedor.
+
+PASO 0 · El proyecto elegido
+Usé el proyecto de práctica Biblioteca La Esquina, que ya trae su archivo
+proyectos/biblioteca-barrio.tfvars. No hubo que completar la plantilla.
+nombre=biblioteca-barrio · carpeta_app=../../../proyectos/biblioteca-barrio
+version_app=1.0.0 · puerto_interno=80 · ruta_datos="" (por defecto) · variables_app={}
+
+PASO 1 · El archivo del proyecto
+nombre: minúsculas y guiones, como pide la validación.
+carpeta_app: la carpeta del Dockerfile contada desde infra-local (sube 3 niveles).
+puerto_interno: 80, el mismo EXPOSE del Dockerfile de nginx.
+ruta_datos vacío: el sitio no guarda datos, así que NO se crea volumen.
+variables_app vacío: nginx no necesita configuración extra; el entorno agrega
+ENTORNO y LOG_LEVEL con variables_entorno.
+
+PASO 2 · Formato, validación y plan
+$ terraform workspace select desarrollo
+Switched to workspace "desarrollo".
+$ terraform fmt -recursive -check
+(sin salida: todos los archivos ya están bien formateados)
+$ terraform validate
+Success! The configuration is valid.
+$ terraform plan -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars
+Plan: 2 to add, 0 to change, 0 to destroy.
+Crea 2 recursos: docker_image.app (biblioteca-barrio:1.0.0) y
+docker_container.app (biblioteca-barrio-desarrollo, 8081 -> 80). NO crea volumen.
+Salidas: contenedor, entorno, imagen, url=http://localhost:8081, volumen="sin volumen".
+
+PASO 3 · Apply y prueba de humo
+$ terraform apply -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:8081/
+200
+$ curl.exe -s http://localhost:8081/ | grep "Biblioteca La Esquina"
+Biblioteca La Esquina
+Nota real: el primer intento chocó con un contenedor viejo del mismo nombre;
+se borró con docker rm, se repitió el apply y quedó completo y limpio.
+
+PASO 4 · Prueba el reemplazo
+Cambié UNA cosa sin editar archivos: -var version_app=1.1.0 (después de los -var-file).
+$ terraform plan -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars -var version_app=1.1.0
+-/+ destroy and then create replacement
+# module.servicio.docker_container.app must be replaced
+  ~ image = "sha256:..." -> (known after apply) # forces replacement
+    name  = "biblioteca-barrio-desarrollo"       (no cambia)
+# module.servicio.docker_image.app must be replaced
+  ~ name = "biblioteca-barrio:1.0.0" -> "biblioteca-barrio:1.1.0" # forces replacement
+Plan: 2 to add, 0 to change, 2 to destroy.
+¿Pierdo datos? NO: no hay volumen (ruta_datos=""), el contenido viaja en la imagen.
+¿Se corta el servicio? SÍ, unos segundos: destruye el contenedor viejo y crea el nuevo.
+Truco: -var y -var-file se aplican en orden; -var va DESPUÉS de los dos -var-file.
+
+PASO 5 · Sección «Cómo se crea el entorno» en el README
+Agregada al final de proyectos/biblioteca-barrio/README.md (sin borrar nada):
+Requisitos: Docker y Terraform 1.10 o más nuevo. En clases/clase-05/infra-local:
+terraform init / terraform workspace new desarrollo /
+terraform apply -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars
+Queda en http://localhost:8081; se borra con terraform destroy y los mismos archivos.
+Qué crea: imagen biblioteca-barrio:1.0.0 y contenedor biblioteca-barrio-desarrollo
+(puerto 80 dentro, 8081 en tu computador). Sin volumen porque ruta_datos está vacío.
+Qué cambia en pruebas: puerto 8082, nombre -pruebas y LOG_LEVEL=INFO. El código y el
+Dockerfile son iguales; el puerto interno 80 no cambia.
+Qué NO está como código: internet, dominio y HTTPS, el servidor o la nube, el pipeline
+de la imagen y el contenido del catálogo (libros.json se edita a mano).
+
+PASO 6 · Destruye
+$ terraform destroy -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars
+Destroy complete! Resources: 2 destroyed.
+$ docker ps -a --filter name=biblioteca-barrio
+(sin contenedores biblioteca-barrio-*)
+
+RETO OPCIONAL · Plan de AWS sin cuenta
+$ bash sin-cuenta/plan-sin-cuenta.sh ej7 pruebas
+Plan: 4 to add, 0 to change, 0 to destroy.
+1. Qué protege cada recurso: el bucket S3 guarda los documentos con nombre único;
+   el versionado conserva el historial (recupera sobrescritos o borrados); el cifrado
+   AES256 protege los datos en reposo; el bloqueo de acceso público impide que
+   internet lo lea por accidente.
+2. (known after apply): id, arn y el nombre real del bucket (y el bucket de los otros
+   tres recursos). Terraform no los conoce porque los calcula AWS al crear; con
+   bucket_prefix AWS agrega un sufijo único. La región us-east-1 sí se conoce.
+3. Con desarrollo el plan sigue en 4 to add; cambian el prefijo del bucket
+   (villa-nube-docs-desarrollo-) y la etiqueta Entorno. La estructura es la misma.
+4. apply fallaría porque las llaves "falsa" solo sirven para calcular el plan sin
+   validarlas; al aplicar, AWS rechaza las credenciales (InvalidAccessKeyId /
+   SignatureDoesNotMatch) y no crea nada. El pipeline revisa así la nube sin cuenta.</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Estud-IA · Arquitectura en la nube · Nivel intermedio · Clase 5 · Ejercicio 7. Salidas reales de Terraform. Material de apoyo generado con asistencia de IA.</div>
+</footer>
+
+<script>
+// ---------------------------------------------------------------- tema
+const raiz = document.documentElement;
+try { const t = localStorage.getItem("tema-ej7"); if (t) raiz.dataset.theme = t; } catch(e){}
+document.getElementById("tema").addEventListener("click", () => {
+  const oscuro = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.theme = oscuro ? "light" : "dark";
+  try { localStorage.setItem("tema-ej7", raiz.dataset.theme); } catch(e){}
+});
+
+// ---------------------------------------------------------------- paso 1: líneas
+const EXPLICA = {
+  nombre: ["var(--naranja)", "<b>nombre</b> = <code>biblioteca-barrio</code><br>Es el nombre corto del servicio. La validación de <code>variables.tf</code> exige minúsculas, sin espacios ni tildes. De aquí salen el nombre de la imagen y el del contenedor."],
+  carpeta: ["var(--cian)", "<b>carpeta_app</b> = <code>../../../proyectos/biblioteca-barrio</code><br>La carpeta con el <code>Dockerfile</code>, <b>contada desde <code>infra-local</code></b>. Tres niveles arriba llegan a la raíz del repositorio; de ahí entra a <code>proyectos/biblioteca-barrio</code>."],
+  version: ["var(--verde)", "<b>version_app</b> = <code>1.0.0</code><br>Se usa como etiqueta de la imagen (<code>biblioteca-barrio:1.0.0</code>) y como <code>build_arg</code> <code>APP_VERSION</code>. Cambiarla obliga a reconstruir la imagen."],
+  interno: ["var(--magenta)", "<b>puerto_interno</b> = <code>80</code><br>Es el puerto donde escucha nginx <b>dentro</b> del contenedor: el mismo <code>EXPOSE 80</code> del <code>Dockerfile</code>. No se cambia entre entornos."],
+  datos: ["var(--rojo)", "<b>ruta_datos</b> no está en el archivo: toma el valor por defecto <code>\"\"</code>.<br>El módulo solo crea el volumen si esta ruta no está vacía. Como el sitio no guarda datos, <b>no hay volumen</b> y el plan muestra 2 recursos."],
+  app: ["var(--amarillo)", "<b>variables_app</b> tampoco está: por defecto es <code>{}</code>.<br>La configuración final la arma <code>main.tf</code> con <code>merge(variables_app, variables_entorno, {ENTORNO = ...})</code>. Por eso el contenedor recibe <code>ENTORNO=desarrollo</code> y <code>LOG_LEVEL=DEBUG</code>."]
+};
+document.querySelectorAll("#tfPre .ln").forEach(ln => {
+  ln.addEventListener("click", () => {
+    const d = EXPLICA[ln.dataset.k];
+    document.querySelectorAll("#tfPre .ln").forEach(x => x.classList.toggle("on", x === ln));
+    document.getElementById("explica").innerHTML = `<div class="et">Explicación</div><p style="margin:0;color:var(--ink)">${d[1]}</p>`;
+  });
+});
+
+// ---------------------------------------------------------------- paso 4: simulador
+const PLAN_IGUAL = `<span class="pr">$</span> terraform plan -var-file=proyectos/biblioteca-barrio.tfvars \\
+    -var-file=entornos/desarrollo.tfvars
+
+<span class="c">module.servicio.docker_image.app: Refreshing state...</span>
+<span class="c">module.servicio.docker_container.app: Refreshing state...</span>
+
+<span class="ok">No changes. Your infrastructure matches the configuration.</span>
+
+<span class="c">Terraform comparó lo real con la configuración y no encontró diferencias.</span>`;
+
+const PLAN_CAMBIA = `<span class="pr">$</span> terraform plan -var-file=proyectos/biblioteca-barrio.tfvars \\
+    -var-file=entornos/desarrollo.tfvars -var version_app=1.1.0
+
+<span class="er">-/+ destroy and then create replacement</span>
+
+  <span class="az"># module.servicio.docker_container.app must be replaced</span>
+  ~ image = <span class="am">"sha256:0e5074..."</span> -&gt; (known after apply) <span class="c"># forces replacement</span>
+    name  = <span class="s">"biblioteca-barrio-desarrollo"</span>       <span class="c">(no cambia)</span>
+
+  <span class="az"># module.servicio.docker_image.app must be replaced</span>
+  ~ name = <span class="s">"biblioteca-barrio:1.0.0"</span> -&gt; <span class="s">"biblioteca-barrio:1.1.0"</span>
+         <span class="c"># forces replacement</span>
+  ~ build_args = { APP_VERSION = <span class="s">"1.0.0"</span> } -&gt; { APP_VERSION = <span class="s">"1.1.0"</span> }
+
+<span class="ok">Plan: 2 to add, 0 to change, 2 to destroy.</span>
+
+Changes to Outputs:
+  ~ imagen = <span class="s">"biblioteca-barrio:1.0.0"</span> -&gt; <span class="s">"biblioteca-barrio:1.1.0"</span>`;
+
+function pintaVersion(v){
+  const cambia = v === "1.1.0";
+  document.getElementById("tituloSim").textContent = "plan · versión " + v;
+  document.getElementById("simPre").innerHTML = cambia ? PLAN_CAMBIA : PLAN_IGUAL;
+  document.querySelectorAll(".ver").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.getElementById("simResumen").innerHTML = cambia
+    ? `<div class="tarjeta" style="--c:var(--rojo);--cs:var(--rojo-s)"><div class="t">¿Pierdo datos?</div><b>No.</b> No hay volumen: <code>ruta_datos = ""</code>. El contenido vive en la imagen.</div>
+       <div class="tarjeta" style="--c:var(--naranja);--cs:var(--naranja-s)"><div class="t">¿Se corta el servicio?</div><b>Sí, unos segundos.</b> Terraform destruye el contenedor viejo y crea el nuevo: <code>destroy and then create</code>.</div>
+       <div class="tarjeta" style="--c:var(--cian);--cs:var(--cian-s)"><div class="t">Qué cambia</div><b>2 recursos.</b> Imagen y contenedor. El nombre y el puerto 8081 no cambian.</div>`
+    : `<div class="tarjeta" style="--c:var(--verde);--cs:var(--verde-s)"><div class="t">Estado actual</div><b>Sin cambios.</b> La versión 1.0.0 ya está aplicada y coincide con la configuración.</div>
+       <div class="tarjeta" style="--c:var(--cian);--cs:var(--cian-s)"><div class="t">Para ver el reemplazo</div><b>Elige 1.1.0.</b> Ahí aparece <code># forces replacement</code> y el plan de 2 + 2.</div>`;
+}
+document.querySelectorAll(".ver").forEach(b => b.addEventListener("click", () => pintaVersion(b.dataset.v)));
+pintaVersion("1.0.0");
+
+// ---------------------------------------------------------------- copiar
+document.getElementById("copiar").addEventListener("click", async e => {
+  const texto = document.getElementById("entregable").innerText;
+  try { await navigator.clipboard.writeText(texto); }
+  catch (_) { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  e.target.textContent = "¡Copiado!"; setTimeout(() => e.target.textContent = "Copiar respuestas", 1800);
+});
+
+// ---------------------------------------------------------------- aparecer al bajar
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("visto"); obs.unobserve(e.target); } }), {threshold:.06});
+document.querySelectorAll(".revelar").forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

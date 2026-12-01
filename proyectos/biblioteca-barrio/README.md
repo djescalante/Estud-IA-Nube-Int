@@ -71,3 +71,28 @@ Cada vez que se sube un cambio, GitHub Actions corre el workflow `.github/workfl
 Si algo falla, el check queda en rojo y el cambio no se considera listo.
 
 Lo que todavía NO se valida: que el buscador filtre bien (curl no ejecuta JavaScript), que los prestados se marquen como «Prestado» y que el sitio esté publicado en internet.
+
+## Cómo se crea el entorno
+
+Requisitos: Docker y Terraform 1.10 o más nuevo.
+
+En la carpeta `clases/clase-05/infra-local`:
+
+    terraform init
+    terraform workspace new desarrollo
+    terraform apply -var-file=proyectos/biblioteca-barrio.tfvars -var-file=entornos/desarrollo.tfvars
+
+El servicio queda en <http://localhost:8081>. Para borrarlo: `terraform destroy` con los mismos archivos.
+
+Qué crea: la imagen `biblioteca-barrio:1.0.0` (nginx con la carpeta `sitio/` y `libros.json`) y el
+contenedor `biblioteca-barrio-desarrollo`, que publica el puerto 80 del contenedor en el 8081 de tu
+computador. **No crea volumen**: `ruta_datos` está vacío (`""`) porque el sitio no guarda datos.
+
+Qué cambia entre desarrollo y pruebas: el puerto en tu computador (8081 / 8082), el nombre del
+contenedor (`biblioteca-barrio-desarrollo` / `biblioteca-barrio-pruebas`) y `LOG_LEVEL` (DEBUG / INFO,
+aunque nginx no lo usa). El código, el Dockerfile, la imagen y el puerto interno 80 no cambian. Con el
+mismo código solo cambias el archivo del entorno y usas el workspace `pruebas`.
+
+Lo que todavía NO está como código: la publicación en internet, el dominio y el certificado HTTPS, el
+servidor o la nube donde vivirá, el pipeline que construye y prueba la imagen, y el contenido del
+catálogo (hoy se edita a mano en `sitio/libros.json`).
