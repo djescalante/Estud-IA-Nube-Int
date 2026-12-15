@@ -16,7 +16,8 @@ Repositorio de trabajo del curso **Capa 2 · Arquitectura en la nube, nivel inte
 | 6 | 3 | Actualización, salud y reversión con Kubernetes (minikube) | [`clases/clase-06`](clases/clase-06/README.md) |
 | 7 | 4 | Conectividad, acceso y exposición: zonas de red, balanceador, WAF y diagnóstico | [`clases/clase-07`](clases/clase-07/README.md) |
 | 8 | 4 | Telemetría, alertas y respuesta a incidentes: registros, métricas, alertas y runbooks | [`clases/clase-08`](clases/clase-08/README.md) |
-| 9–10 | 5 | Auditoría, portafolio y defensa | Próximamente |
+| 9 | 5 | Auditoría, reproducibilidad y portafolio: entrada limpia, lista de chequeo, de la afirmación a la prueba y ensayo de defensa | [`clases/clase-09`](clases/clase-09/README.md) |
+| 10 | 5 | Defensa de los proyectos | Próximamente |
 
 ## Talleres
 
@@ -69,6 +70,14 @@ clases/
     ejercicios/        el incidente del martes, alertas ruidosas, la propuesta de la IA y las salidas guardadas
     proyectos/         los proyectos de práctica detrás de un borde que escribe JSON, y código de nivel 2
     aws-opcional/      lo mismo en AWS con Terraform: CloudWatch Logs, filtros de métrica, alarmas y SNS
+  clase-09/
+    README.md          guía del estudiante de la Clase 9
+    lista-de-chequeo.md  los nueve puntos de la auditoría
+    caso-mercado/      Mercado Raíces empaquetado con dos README: uno que falla y otro que se reconstruye
+    scripts/           entrada limpia, revisión estática (auditar.sh) y el ensayo completo
+    ejercicios/        de la afirmación a la prueba, la propuesta de la IA y las salidas guardadas
+    plantillas/        acta de auditoría, portafolio y pauta del ensayo de defensa
+    ejemplos/          un portafolio resuelto (Mercado Raíces)
 .github/workflows/     los workflows de GitHub Actions (Clase 4 en adelante)
 proyectos/             proyectos de práctica para quien no tiene uno propio
 .devcontainer/         entorno de GitHub Codespaces para todo el curso (Docker, Terraform, minikube y kubectl)

@@ -1,0 +1,11 @@
+# bash scripts/verificar-instalacion.sh
+# Ensayo real del laboratorio · 2026-12-13 15:08 UTC
+
+Revisando lo que necesitas para la Clase 9
+  ✔ git: 2.43.0
+  ✔ Docker responde
+  ✔ Docker Compose: 5.8.1
+  ✔ curl instalado
+  ✔ El puerto 9000 está libre
+
+Todo listo para la Clase 9.

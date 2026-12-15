@@ -1,0 +1,5 @@
+# Clase 9 · Vuelve a la configuración antes de la corrección: dos procesos de gunicorn.
+# Uso: docker compose -f compose.yaml -f fallas/dos-procesos.yaml up -d --wait
+services:
+  mercado:
+    command: ["sh", "-c", "exec gunicorn --bind 0.0.0.0:$${PORT} --workers 2 --access-logfile - app:app"]
