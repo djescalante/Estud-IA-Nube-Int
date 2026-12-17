@@ -1,0 +1,31 @@
+# La misma versión con dos configuraciones
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+# Con la configuración que describe el README (copiada de .env.ejemplo):
+$ grep -v '^#' .env
+PEDIDO_MINIMO=20000
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9000
+  ✔ M1 · /salud responde (200)
+  ✔ M2 · el catálogo trae Papa criolla (sí)
+  ✔ M3 · un pedido pequeño se rechaza (422)
+      mensaje: Pedido mínimo: 20000 pesos
+  ✔ M4 · un pedido válido se crea (201)
+  ✔ M5 · el pedido creado se puede consultar (200)
+Resultado: 5 de 5 pruebas pasan.
+(código de salida: 0)
+
+# El mismo commit y la misma imagen, con el .env que alguien tenía en su computador:
+$ docker compose exec -T mercado printenv PEDIDO_MINIMO
+0
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9000
+  ✔ M1 · /salud responde (200)
+  ✔ M2 · el catálogo trae Papa criolla (sí)
+  ✘ M3 · un pedido pequeño se rechaza: esperaba 422 y llegó 201
+  ✔ M4 · un pedido válido se crea (201)
+  ✔ M5 · el pedido creado se puede consultar (200)
+Resultado: 1 prueba(s) fallan.
+(código de salida: 1)

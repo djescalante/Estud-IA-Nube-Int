@@ -1,0 +1,18 @@
+# BiciBarrio · las pruebas y la configuración que corre
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+$ bash verificar.sh
+Probando http://localhost:9100
+  ✔ B1 · /salud responde (200)
+  ✔ B2 · las estaciones incluyen la Biblioteca (sí)
+  ✔ B3 · la cancha no tiene bicicletas (409)
+  ✔ B4 · un préstamo en el parque se crea (201)
+  ✘ B5 · el préstamo dura máximo 120 minutos: esperaba 120 y llegó 12
+  ✔ B6 · la misma persona no puede pedir otra (409)
+Resultado: 1 prueba(s) fallan.
+(código de salida: 1)
+
+# ¿Con qué configuración corre? Se lo pregunto al sistema, no al README:
+$ docker compose exec -T bici printenv MAX_MINUTOS
+12
+(código de salida: 0)

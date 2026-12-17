@@ -1,0 +1,38 @@
+# Repetir la prueba M5 antes y después de la corrección
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+# Antes de la corrección: dos procesos de gunicorn (como trae el Dockerfile del proyecto)
+$ docker compose top mercado | grep -c 'gunicorn'
+3
+(código de salida: 0)
+$ bash repetir.sh 10
+  vuelta  1: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  2: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  3: 5 de 5
+  vuelta  4: 5 de 5
+  vuelta  5: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  6: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  7: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  8: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta  9: falla → M5 · el pedido creado se puede consultar: esperaba 200 y llegó 404
+  vuelta 10: 5 de 5
+Resultado: 3 de 10 vueltas pasan completas.
+(código de salida: 1)
+
+# Después de la corrección (compose.yaml: --workers 1)
+$ docker compose top mercado | grep -c 'gunicorn'
+2
+(código de salida: 0)
+$ bash repetir.sh 10
+  vuelta  1: 5 de 5
+  vuelta  2: 5 de 5
+  vuelta  3: 5 de 5
+  vuelta  4: 5 de 5
+  vuelta  5: 5 de 5
+  vuelta  6: 5 de 5
+  vuelta  7: 5 de 5
+  vuelta  8: 5 de 5
+  vuelta  9: 5 de 5
+  vuelta 10: 5 de 5
+Resultado: 10 de 10 vueltas pasan completas.
+(código de salida: 0)

@@ -17,6 +17,7 @@ Repositorio de trabajo del curso **Capa 2 · Arquitectura en la nube, nivel inte
 | 7 | 4 | Conectividad, acceso y exposición: zonas de red, balanceador, WAF y diagnóstico | [`clases/clase-07`](clases/clase-07/README.md) |
 | 8 | 4 | Telemetría, alertas y respuesta a incidentes: registros, métricas, alertas y runbooks | [`clases/clase-08`](clases/clase-08/README.md) |
 | 9 | 5 | Auditoría, reproducibilidad y portafolio: entrada limpia, lista de chequeo, de la afirmación a la prueba y ensayo de defensa | [`clases/clase-09`](clases/clase-09/README.md) |
+| 9 (v2) | 5 | Auditoría y reproducibilidad **solo con material de clase**: tres entregas del curso auditadas en equipo, corrección comprobada e informe de sala | [`clases/clase-09-v2`](clases/clase-09-v2/README.md) |
 | 10 | 5 | Del commit a producción: entrega continua, GitOps con Argo CD y cierre del curso | [`clases/clase-10`](clases/clase-10/README.md) |
 
 ## Talleres
@@ -78,6 +79,11 @@ clases/
     ejercicios/        de la afirmación a la prueba, la propuesta de la IA y las salidas guardadas
     plantillas/        acta de auditoría, portafolio y pauta del ensayo de defensa
     ejemplos/          un portafolio resuelto (Mercado Raíces)
+  clase-09-v2/
+    README.md          Clase 9, versión 2: la auditoría solo con material de clase
+    casos/             tres entregas con defectos a propósito: BiciBarrio, Biblioteca La Esquina y Mercado (Cosecha)
+    caso-mercado/      el caso del profesor (README A y B), igual que en la versión 1
+    plantillas/        acta de auditoría del equipo e informe de sala
   clase-10/
     README.md          guía del estudiante de la Clase 10
     plantilla-entrega/ lo que se convierte en TU repositorio de entrega: base, entornos y workflows de promoción

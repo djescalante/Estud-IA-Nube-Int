@@ -1,0 +1,17 @@
+# Entrega del equipo Cosecha · Mercado Raíces empaquetado con Compose.
+# El código es el de proyectos/mercado-raices; aquí está cómo lo arranca el equipo.
+name: clase09v2-cosecha
+
+services:
+  mercado:
+    build: ../../../../proyectos/mercado-raices
+    image: mercado-raices:${MERCADO_VERSION:-0.4.1}
+    command: ["sh", "-c", "exec gunicorn --bind 0.0.0.0:$${PORT} --workers 1 --access-logfile - app:app"]
+    env_file: .env
+    ports:
+      - "9300:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/salud')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

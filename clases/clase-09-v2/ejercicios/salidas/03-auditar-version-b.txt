@@ -1,0 +1,48 @@
+# bash scripts/auditar.sh caso-mercado caso-mercado/README-version-b.md
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+Proyecto: (copia limpia)/clases/clase-09-v2/caso-mercado
+README:   README-version-b.md
+Versión:  0e1227f · 2026-12-16
+
+== 1 · Arranque ==
+  ✔ hay README
+  ✔ el README trae comandos para copiar
+  ✔ sin rutas personales en el README
+  ✔ el README dice qué versión describe
+
+== 2 · Imagen ==
+  ✔ hay Dockerfile (proyectos/mercado-raices/Dockerfile)
+  ✔ imagen base con versión fija: python:3.12-slim
+  ✔ el contenedor no corre como root
+
+== 3 · Integración continua (CI) ==
+  ✔ hay 9 flujo(s) en .github/workflows
+  ? ¿alguno corre las pruebas de ESTE proyecto? ábrelo y busca su carpeta  (revisar a mano)
+
+== 4 · Infraestructura como código ==
+  ✔ la infraestructura está escrita: compose.yaml 
+
+== 5 · Configuración y secretos ==
+  ✔ hay un .env de ejemplo
+  ✔ .env no está en Git
+  ✔ no encontré secretos con los patrones comunes
+
+== 6 · Pruebas ==
+  ✔ hay pruebas o un script de verificación
+  ✔ el README dice cómo correr las pruebas
+
+== 7 · Reversión ==
+  ✔ el README habla de reversión
+  ? ¿cita una prueba de esa reversión, con versión y fecha? ¿cubre datos y configuración?  (revisar a mano)
+
+== 8 · Telemetría ==
+  ✔ el README dice cómo saber si está sano
+
+== Afirmaciones para seguir hasta su prueba ==
+  ? línea 59:| Las pruebas pasan siempre, no solo una vez | `bash repetir.sh 10` → 10 de 10, salida `08-repetir-prueba.txt` | con un solo proceso de gunicorn; con dos, M5 fallaba a veces |
+  ? línea 62:| Los pedidos sobreviven a un reinicio | **no**: se guardan en memoria y se pierden al reiniciar | limitación conocida; la base de datos es el pendiente |
+
+== Resumen ==
+  ✔ 16   ✘ 0   ? 4
+  Esto es una revisión de archivos. Anota en el acta qué comprobaste ARRANCANDO y qué solo leíste.

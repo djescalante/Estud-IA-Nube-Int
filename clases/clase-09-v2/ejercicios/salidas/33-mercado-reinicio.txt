@@ -1,0 +1,13 @@
+# Mercado Raíces (equipo Cosecha) · ¿el pedido sobrevive a un reinicio?
+# Ensayo real del laboratorio · 2026-12-16 23:59 UTC
+
+# Creo un pedido válido y anoto su número
+$ curl -s -X POST localhost:9300/pedidos -d '{"cliente":"Tienda La 14","items":[{"producto":"cafe","cantidad":2}]}'
+{"cliente":"Tienda La 14","estado":"RECIBIDO","id":"6fafc351","items":[{"cantidad":2,"producto":"cafe"}],"total":36000}
+
+# La API se cae y Docker la vuelve a levantar (simulado con restart)
+$ docker compose restart mercado >/dev/null 2>&1 && docker compose up -d --wait >/dev/null 2>&1
+(código de salida: 0)
+$ curl -s localhost:9300/pedidos/6fafc351
+{"error":"Pedido no encontrado"}
+

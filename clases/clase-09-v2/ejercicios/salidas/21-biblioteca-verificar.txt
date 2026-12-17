@@ -1,0 +1,12 @@
+# Biblioteca La Esquina · las pruebas (el README no las menciona)
+# Ensayo real del laboratorio · 2026-12-16 23:58 UTC
+
+$ bash verificar.sh
+Probando http://localhost:9200
+  ✔ L1 · la página responde (200)
+  ✔ L2 · la página dice Biblioteca La Esquina (sí)
+  ✘ L3 · el catálogo (libros.json) responde: esperaba 200 y llegó 404
+  ✘ L4 · el catálogo tiene los 8 libros: esperaba 8 y llegó 0
+  ✘ L5 · los prestados se marcan (3): esperaba 3 y llegó 0
+Resultado: 3 prueba(s) fallan.
+(código de salida: 1)

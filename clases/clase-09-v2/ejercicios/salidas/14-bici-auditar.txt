@@ -1,0 +1,49 @@
+# bash scripts/auditar.sh entrada-limpia/curso/clases/clase-09-v2/casos/bici-barrio
+# Ensayo real del laboratorio · 2026-12-16 23:57 UTC
+
+Proyecto: (copia limpia)/clases/clase-09-v2/casos/bici-barrio
+README:   (copia limpia)/clases/clase-09-v2/casos/bici-barrio/README.md
+Versión:  0e1227f · 2026-12-16
+
+== 1 · Arranque ==
+  ✔ hay README
+  ✔ el README trae comandos para copiar
+  ✔ sin rutas personales en el README
+  ✘ el README no dice qué versión describe
+
+== 2 · Imagen ==
+  ✔ hay Dockerfile (proyectos/bici-barrio/Dockerfile)
+  ✔ imagen base con versión fija: node:22-slim
+  ✔ el contenedor no corre como root
+  ✘ Compose usa :latest: no se sabe qué versión corre
+
+== 3 · Integración continua (CI) ==
+  ✔ hay 9 flujo(s) en .github/workflows
+  ? ¿alguno corre las pruebas de ESTE proyecto? ábrelo y busca su carpeta  (revisar a mano)
+
+== 4 · Infraestructura como código ==
+  ✔ la infraestructura está escrita: compose.yaml 
+
+== 5 · Configuración y secretos ==
+  ✔ hay un .env de ejemplo
+  ✘ Compose necesita .env y el README no dice cómo crearlo
+  ✔ .env no está en Git
+  ✔ no encontré secretos con los patrones comunes
+
+== 6 · Pruebas ==
+  ✔ hay pruebas o un script de verificación
+  ✔ el README dice cómo correr las pruebas
+
+== 7 · Reversión ==
+  ✘ el README no dice cómo volver atrás
+
+== 8 · Telemetría ==
+  ✔ el README dice cómo saber si está sano
+
+== Afirmaciones para seguir hasta su prueba ==
+  ? línea 36:- **Nunca se pierde un préstamo:** el registro sobrevive aunque la API se reinicie.
+  ? línea 37:- Se puede probar las veces que quieras: las pruebas siempre dan el mismo resultado.
+
+== Resumen ==
+  ✔ 14   ✘ 4   ? 3
+  Esto es una revisión de archivos. Anota en el acta qué comprobaste ARRANCANDO y qué solo leíste.

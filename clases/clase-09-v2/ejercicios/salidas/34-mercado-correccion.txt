@@ -1,0 +1,35 @@
+# Mercado Raíces (equipo Cosecha) · corrección y prueba repetida
+# Ensayo real del laboratorio · 2026-12-16 23:59 UTC
+
+# Corrección: el pedido mínimo que dice el README, y el token fuera del repositorio
+$ git diff .env.ejemplo
+diff --git a/clases/clase-09-v2/casos/mercado/.env.ejemplo b/clases/clase-09-v2/casos/mercado/.env.ejemplo
+index 3766975..d307fc2 100644
+--- a/clases/clase-09-v2/casos/mercado/.env.ejemplo
++++ b/clases/clase-09-v2/casos/mercado/.env.ejemplo
+@@ -1,5 +1,5 @@
+ # Configuración de Mercado Raíces · equipo Cosecha
+ # Copia este archivo como .env:  cp .env.ejemplo .env
+-PEDIDO_MINIMO=2000
++PEDIDO_MINIMO=20000
+ # Token para avisar a la cooperativa por WhatsApp cuando llega un pedido (caso ficticio)
+-WHATSAPP_TOKEN=wa_prod_7f3k9Qx2Lm8Rt4Vb6Np1Zc5Hd0Ys
++WHATSAPP_TOKEN=pon-aqui-el-token-real-solo-en-tu-.env
+(código de salida: 0)
+$ cp .env.ejemplo .env
+(código de salida: 0)
+$ docker compose up -d --wait
+(código de salida: 0)
+$ docker compose exec -T mercado printenv PEDIDO_MINIMO
+20000
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9300
+  ✔ M1 · /salud responde (200)
+  ✔ M2 · el catálogo trae Papa criolla (sí)
+  ✔ M3 · un pedido pequeño se rechaza (422)
+      mensaje: Pedido mínimo: 20000 pesos
+  ✔ M4 · un pedido válido se crea (201)
+  ✔ M5 · el pedido creado se puede consultar (200)
+Resultado: 5 de 5 pruebas pasan.
+(código de salida: 0)

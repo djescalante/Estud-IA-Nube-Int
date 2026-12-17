@@ -1,0 +1,38 @@
+# BiciBarrio · corrección y prueba repetida
+# Ensayo real del laboratorio · 2026-12-16 23:57 UTC
+
+# Corrección 1 (configuración): la junta acordó 120 minutos
+$ grep MAX_MINUTOS .env.ejemplo
+MAX_MINUTOS=120
+(código de salida: 0)
+$ cp .env.ejemplo .env
+(código de salida: 0)
+$ docker compose up -d --wait
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9100
+  ✔ B1 · /salud responde (200)
+  ✔ B2 · las estaciones incluyen la Biblioteca (sí)
+  ✔ B3 · la cancha no tiene bicicletas (409)
+  ✔ B4 · un préstamo en el parque se crea (201)
+  ✔ B5 · el préstamo dura máximo 120 minutos (120)
+  ✔ B6 · la misma persona no puede pedir otra (409)
+Resultado: 6 de 6 pruebas pasan.
+(código de salida: 0)
+
+# Corrección 2 (la prueba): verificar.sh devuelve la bicicleta al final, para poder repetirla
+$ git diff --stat
+ clases/clase-09-v2/casos/bici-barrio/.env.ejemplo | 2 +-
+ clases/clase-09-v2/casos/bici-barrio/repetir.sh   | 2 +-
+ clases/clase-09-v2/casos/bici-barrio/verificar.sh | 4 +++-
+ 3 files changed, 5 insertions(+), 3 deletions(-)
+(código de salida: 0)
+$ bash repetir.sh 6
+  vuelta  1: 7 de 7
+  vuelta  2: 7 de 7
+  vuelta  3: 7 de 7
+  vuelta  4: 7 de 7
+  vuelta  5: 7 de 7
+  vuelta  6: 7 de 7
+Resultado: 6 de 6 vueltas pasan completas.
+(código de salida: 0)
