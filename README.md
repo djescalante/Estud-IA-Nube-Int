@@ -17,7 +17,7 @@ Repositorio de trabajo del curso **Capa 2 · Arquitectura en la nube, nivel inte
 | 7 | 4 | Conectividad, acceso y exposición: zonas de red, balanceador, WAF y diagnóstico | [`clases/clase-07`](clases/clase-07/README.md) |
 | 8 | 4 | Telemetría, alertas y respuesta a incidentes: registros, métricas, alertas y runbooks | [`clases/clase-08`](clases/clase-08/README.md) |
 | 9 | 5 | Auditoría, reproducibilidad y portafolio: entrada limpia, lista de chequeo, de la afirmación a la prueba y ensayo de defensa | [`clases/clase-09`](clases/clase-09/README.md) |
-| 10 | 5 | Defensa de los proyectos | Próximamente |
+| 10 | 5 | Del commit a producción: entrega continua, GitOps con Argo CD y cierre del curso | [`clases/clase-10`](clases/clase-10/README.md) |
 
 ## Talleres
 
@@ -78,10 +78,19 @@ clases/
     ejercicios/        de la afirmación a la prueba, la propuesta de la IA y las salidas guardadas
     plantillas/        acta de auditoría, portafolio y pauta del ensayo de defensa
     ejemplos/          un portafolio resuelto (Mercado Raíces)
+  clase-10/
+    README.md          guía del estudiante de la Clase 10
+    plantilla-entrega/ lo que se convierte en TU repositorio de entrega: base, entornos y workflows de promoción
+    argocd/            el instalador de Argo CD (versión fija) y la plantilla de las dos aplicaciones
+    scripts/           crear tu repositorio, conectar, estado, esperar, probar, abrir Argo CD y el ensayo completo
+    ejercicios/        el cambio del viernes, la Mesa del arquitecto y las salidas guardadas
+    plantillas/        tu mapa del curso (el cierre)
+    ejemplos/          un registro de promociones y un mapa del curso resueltos
+    adr/               el ejemplo ADR-005: cómo llega un cambio a producción
 .github/workflows/     los workflows de GitHub Actions (Clase 4 en adelante)
 proyectos/             proyectos de práctica para quien no tiene uno propio
 .devcontainer/         entorno de GitHub Codespaces para todo el curso (Docker, Terraform, minikube y kubectl)
-docs/                  guías de apoyo (Codespaces, minikube, Kubernetes, redes, observabilidad)
+docs/                  guías de apoyo (Codespaces, minikube, Kubernetes, redes, observabilidad, reproducibilidad, entrega continua y GitOps)
 ```
 
 Cada carpeta de clase es **completa y funciona sola**: si te atrasas o faltaste, entra a la carpeta de la clase y arranca desde ahí. El laboratorio de una clase parte del de la anterior y le agrega una capa (contenedor, integración continua, despliegue, infraestructura como código, red y observación).

@@ -1,0 +1,23 @@
+# Resumen del ensayo
+# Ensayo real de la Clase 10 · 2026-12-16 00:36 UTC
+
+Argo CD: quay.io/argoproj/argocd:v3.6.7
+minikube: v1.39.0 · Kubernetes: v1.37.0
+
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      425abe4   1.1.0     1/1
+produccion   Synced      Healthy      425abe4   1.1.0     2/2
+
+Archivos de este ensayo:
+00-instalacion.txt
+01-instalar-argocd.txt
+02-crear-repo.txt
+03-primer-sync.txt
+04-promover-1-2-0.txt
+05-revertir-con-git.txt
+06-version-1-1-0-degraded.txt
+07-arreglo-en-git.txt
+08-produccion-sin-configuracion.txt
+09-autorreparacion.txt
+10-arreglo-a-mano.txt
+11-historial.txt

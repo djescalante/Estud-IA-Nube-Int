@@ -1,0 +1,18 @@
+# Ejercicio 2 · Instalar Argo CD en minikube
+# Ensayo real de la Clase 10 · 2026-12-16 00:26 UTC
+
+$ bash argocd/instalar-argocd.sh
+1 · Instalando Argo CD v3.6.7
+  ✔ manifiestos aplicados
+2 · Ajustes de laboratorio
+  ✔ revisar Git cada 30 s · página sin HTTPS · piezas sin usar apagadas
+3 · Esperando a que Argo CD quede listo (hasta 5 minutos)
+  ✔ Argo CD listo
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+argocd-application-controller-0       1/1     Running   0          25s
+argocd-redis-858d85dc4f-g8ngw         1/1     Running   0          46s
+argocd-repo-server-8495855dd6-j54ss   1/1     Running   0          45s
+argocd-server-f45d57998-vn6sq         1/1     Running   0          45s
+
+Siguiente paso: conecta tu repositorio →  bash scripts/conectar-repo.sh https://github.com/TU-USUARIO/villa-nube-entrega

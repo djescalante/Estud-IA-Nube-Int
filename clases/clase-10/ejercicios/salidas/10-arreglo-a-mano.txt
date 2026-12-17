@@ -1,0 +1,18 @@
+# Ejercicio 5 · El «arreglo rápido» del viernes: cambiar la versión sin Git
+# Ensayo real de la Clase 10 · 2026-12-16 00:35 UTC
+
+$ kubectl set image deployment/villa-nube api=villa-nube:1.0.0 -n produccion
+deployment.apps/villa-nube image updated
+$ kubectl get deployment villa-nube -n produccion -o jsonpath='{..image}'
+villa-nube:1.0.0
+$ (20 segundos después) kubectl get deployment villa-nube -n produccion -o jsonpath='{..image}'
+villa-nube:1.1.0
+$ bash scripts/esperar.sh produccion Healthy
+     0s  Synced · Healthy · commit 425abe4 · pods listos 2/2
+  ✔ produccion quedó Synced y Healthy (commit 425abe4) en 0 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      425abe4   1.1.0     1/1
+produccion   Synced      Healthy      425abe4   1.1.0     2/2
+
+# Argo CD deshizo el cambio a mano: lo único que cuenta es lo que dice Git.

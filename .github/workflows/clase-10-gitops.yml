@@ -1,0 +1,114 @@
+# Clase 10 · Entrega continua y GitOps revisadas por el pipeline
+# Cada vez que alguien cambia la carpeta clases/clase-10, GitHub:
+#   1. revisa los scripts, arma los dos entornos de la plantilla (kustomize + kubeconform),
+#      revisa los workflows de la plantilla (actionlint) y prueba la regla de promover.sh
+#   2. enciende un minikube, instala Argo CD y corre el ENSAYO COMPLETO de la clase contra una
+#      rama temporal de este repositorio (se crea al empezar y se borra al terminar)
+# Las salidas quedan como artefacto de la ejecución (Actions → la ejecución → Artifacts).
+
+name: Clase 10 · GitOps
+
+on:
+  push:
+    paths:
+      - "clases/clase-10/**"
+      - ".github/workflows/clase-10-gitops.yml"
+  pull_request:
+    paths:
+      - "clases/clase-10/**"
+      - ".github/workflows/clase-10-gitops.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Plantilla, scripts y workflows
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clases/clase-10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Sintaxis de los scripts
+        run: for f in scripts/*.sh argocd/*.sh plantilla-entrega/scripts/*.sh; do bash -n "$f" && echo "ok $f"; done
+
+      - name: Los dos entornos se arman y son Kubernetes válido
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          for e in desarrollo produccion; do
+            echo "── $e"
+            kubectl kustomize "plantilla-entrega/entornos/$e" | ./kubeconform -strict -summary -
+          done
+
+      - name: Los workflows de la plantilla están bien escritos (actionlint)
+        run: |
+          bash <(curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color plantilla-entrega/.github/workflows/*.yml
+
+      - name: La regla de promover.sh
+        run: |
+          cp -r plantilla-entrega /tmp/p && cd /tmp/p
+          if bash scripts/promover.sh produccion 1.2.0; then echo "✘ debió negarse"; exit 1; fi
+          bash scripts/promover.sh desarrollo 1.2.0
+          bash scripts/promover.sh produccion 1.2.0
+          grep -q 'newTag: "1.2.0"' entornos/produccion/kustomization.yaml
+          if bash scripts/promover.sh desarrollo latest; then echo "✘ debió negarse"; exit 1; fi
+          echo "✔ promover.sh respeta la regla"
+
+  ensayo:
+    name: Ensayo completo con Argo CD en minikube
+    needs: revisar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    # contents: write → crear y borrar la rama temporal que lee Argo CD
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: clases/clase-10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Instalar y encender minikube
+        run: |
+          curl -sSLo minikube https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+          sudo install minikube /usr/local/bin/minikube && rm minikube
+          minikube start --driver=docker --cpus=2 --memory=4096
+          kubectl wait --for=condition=Ready node --all --timeout=180s
+          kubectl get nodes
+
+      - name: Construir las versiones de Villa Nube
+        run: bash scripts/construir-imagenes.sh
+
+      - name: Ensayo de la clase
+        env:
+          ENSAYO_PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+          ENSAYO_LEER_URL: https://github.com/${{ github.repository }}
+          ENSAYO_RAMA: ensayo/clase-10-${{ github.run_id }}
+        run: |
+          # Los commits "a mano" del ensayo los firma una estudiante de ejemplo;
+          # los del workflow de promoción, github-actions[bot] (como en el repositorio real)
+          git config --global user.name "Estudiante"
+          git config --global user.email "estudiante@ejemplo.invalid"
+          kubectl wait --for=condition=Ready node --all --timeout=180s
+          bash scripts/ensayo-completo.sh
+
+      - name: Estado del clúster (si algo falló)
+        if: failure()
+        run: |
+          kubectl get applications -n argocd -o wide || true
+          kubectl get all -n desarrollo || true
+          kubectl get all -n produccion || true
+          kubectl get pods -n argocd || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40
+
+      - name: Guardar las salidas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: salidas-clase-10
+          path: clases/clase-10/ejercicios/salidas/

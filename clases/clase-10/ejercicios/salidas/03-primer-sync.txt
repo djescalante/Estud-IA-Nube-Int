@@ -1,0 +1,50 @@
+# Ejercicio 2 · Conectar Argo CD y ver el primer sync
+# Ensayo real de la Clase 10 · 2026-12-16 00:27 UTC
+
+$ bash scripts/conectar-repo.sh https://github.com/TU-USUARIO/villa-nube-entrega
+application.argoproj.io/villa-nube-desarrollo created
+application.argoproj.io/villa-nube-produccion created
+
+✔ Argo CD ahora mira https://github.com/dlemusg/Estud-IA-Nube-Int (rama ensayo/clase-10-49683212511).
+  En unos segundos:  bash scripts/estado.sh
+$ bash scripts/esperar.sh desarrollo Healthy a54e5bc
+     0s  (Argo CD todavía no revisa esta aplicación)
+     3s  Synced · Progressing · commit a54e5bc · pods listos 0/1
+    12s  Synced · Progressing · commit a54e5bc · pods listos 1/1
+    18s  Synced · Healthy · commit a54e5bc · pods listos 1/1
+  ✔ desarrollo quedó Synced y Healthy (commit a54e5bc) en 18 s
+$ bash scripts/esperar.sh produccion Healthy a54e5bc
+     0s  Synced · Progressing · commit a54e5bc · pods listos 2/2
+     3s  Synced · Healthy · commit a54e5bc · pods listos 2/2
+  ✔ produccion quedó Synced y Healthy (commit a54e5bc) en 3 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      a54e5bc   1.0.0     1/1
+produccion   Synced      Healthy      a54e5bc   1.0.0     2/2
+$ kubectl get applications -n argocd
+NAME                    SYNC STATUS   HEALTH STATUS
+villa-nube-desarrollo   Synced        Healthy
+villa-nube-produccion   Synced        Healthy
+$ kubectl get pods -n desarrollo
+NAME                             READY   STATUS    RESTARTS   AGE
+villa-nube-59dd8dd858-jbgcv      1/1     Running   0          22s
+villa-nube-db-7cd866b694-2tndr   1/1     Running   0          22s
+$ kubectl get pods -n produccion
+NAME                             READY   STATUS    RESTARTS   AGE
+villa-nube-59dd8dd858-ggmcx      1/1     Running   0          22s
+villa-nube-59dd8dd858-stjck      1/1     Running   0          22s
+villa-nube-db-7cd866b694-4dfgx   1/1     Running   0          22s
+$ bash scripts/probar-entorno.sh produccion
+Entorno: produccion
+Verificando http://127.0.0.1:8092
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-59dd8dd858-stjck","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id ad5199ad-82ea-4272-956b-c34236f80489)
+  ✔ GET /solicitudes/ad5199ad-82ea-4272-956b-c34236f80489 → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron

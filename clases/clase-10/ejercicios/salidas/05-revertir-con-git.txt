@@ -1,0 +1,42 @@
+# Ejercicio 4 · Volver atrás es un commit: git revert
+# Ensayo real de la Clase 10 · 2026-12-16 00:28 UTC
+
+$ git log --oneline -3
+27018de Promover villa-nube 1.2.0 a desarrollo
+a54e5bc Villa Nube: desarrollo y produccion en 1.0.0
+$ git revert --no-edit HEAD
+[main e00a1d1] Revert "Promover villa-nube 1.2.0 a desarrollo"
+ Date: Wed Dec 16 00:28:18 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git show --stat HEAD
+e00a1d1 Revert "Promover villa-nube 1.2.0 a desarrollo"
+This reverts commit 27018def345c451e24cf0ba11181e93849341529.
+
+
+ entornos/desarrollo/kustomization.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push
+$ bash scripts/esperar.sh desarrollo Healthy e00a1d1
+     0s  Synced · Healthy · commit 27018de · pods listos 1/1
+    45s  Synced · Progressing · commit e00a1d1 · pods listos 1/1
+    51s  Synced · Progressing · commit e00a1d1 · pods listos 2/1
+    54s  Synced · Healthy · commit e00a1d1 · pods listos 1/1
+  ✔ desarrollo quedó Synced y Healthy (commit e00a1d1) en 54 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      e00a1d1   1.0.0     1/1
+produccion   Synced      Healthy      e00a1d1   1.0.0     2/2
+$ bash scripts/probar-entorno.sh desarrollo
+Entorno: desarrollo
+Verificando http://127.0.0.1:8091
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-59dd8dd858-8srwr","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id 0664d34c-79d9-46f8-9c19-134998de4b6c)
+  ✔ GET /solicitudes/0664d34c-79d9-46f8-9c19-134998de4b6c → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron

@@ -1,0 +1,48 @@
+# Ejercicio 2 · Tu repositorio de entrega desde la plantilla
+# Ensayo real de la Clase 10 · 2026-12-16 00:27 UTC
+
+$ bash scripts/crear-mi-repo.sh ../../../villa-nube-entrega
+✔ Repositorio creado en: /tmp/villa-nube-entrega
+dbf827b Villa Nube: desarrollo y produccion en 1.0.0
+
+Siguiente: crea el repositorio vacío y público en GitHub y luego, en /tmp/villa-nube-entrega:
+  git remote add origin https://github.com/TU-USUARIO/villa-nube-entrega
+  git push -u origin main
+$ cd villa-nube-entrega && ls
+README.md
+base
+docs
+entornos
+scripts
+$ cat entornos/produccion/kustomization.yaml | grep -v '^#'
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: produccion
+
+resources:
+  - ../../base
+
+images:
+  - name: villa-nube
+    newTag: "1.0.0"
+
+replicas:
+  - name: villa-nube
+    count: 2
+
+patches:
+  - path: configuracion.yaml
+$ kubectl kustomize entornos/desarrollo | grep -E 'namespace:|image:|replicas:' 
+  namespace: desarrollo
+  namespace: desarrollo
+  namespace: desarrollo
+  namespace: desarrollo
+  namespace: desarrollo
+  replicas: 1
+        image: villa-nube:1.0.0
+  namespace: desarrollo
+  replicas: 1
+        image: postgres:16-alpine
+
+# git push -u origin main  (en el ensayo: una rama temporal del repositorio del curso)

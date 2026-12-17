@@ -1,0 +1,41 @@
+# Ejercicio 4 · El arreglo también es un commit: la configuración de desarrollo
+# Ensayo real de la Clase 10 · 2026-12-16 00:31 UTC
+
+
+# Quitamos el # de las dos líneas de CANAL_ATENCION en entornos/desarrollo/configuracion.yaml
+$ git diff
+diff --git a/entornos/desarrollo/configuracion.yaml b/entornos/desarrollo/configuracion.yaml
+index 000dd11..9013913 100644
+--- a/entornos/desarrollo/configuracion.yaml
++++ b/entornos/desarrollo/configuracion.yaml
+@@ -15,5 +15,5 @@ spec:
+               value: "90"
+             # La versión 1.1.0 necesita esta variable para quedar lista (Clase 6).
+             # Para usarla en este entorno, quita el # de las dos líneas siguientes:
+-            # - name: CANAL_ATENCION
+-            #   value: "ventanilla-virtual"
++            - name: CANAL_ATENCION
++              value: "ventanilla-virtual"
+$ bash scripts/esperar.sh desarrollo Healthy a1ecab0
+     0s  Synced · Degraded · commit 56b6e9b · pods listos 1/1
+    24s  Synced · Progressing · commit a1ecab0 · pods listos 2/1
+    30s  Synced · Healthy · commit a1ecab0 · pods listos 1/1
+  ✔ desarrollo quedó Synced y Healthy (commit a1ecab0) en 30 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      a1ecab0   1.1.0     1/1
+produccion   Synced      Healthy      a1ecab0   1.0.0     2/2
+$ bash scripts/probar-entorno.sh desarrollo
+Entorno: desarrollo
+Verificando http://127.0.0.1:8091
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-5d66bf765f-7wnt2","version":"1.1.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.1.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id 036f6179-e31b-490c-b64f-5224207a7359)
+  ✔ GET /solicitudes/036f6179-e31b-490c-b64f-5224207a7359 → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron
