@@ -1,0 +1,74 @@
+# Clase 9 · Auditoría y reproducibilidad revisadas por el pipeline
+# Cada vez que alguien cambia la carpeta clases/clase-09, GitHub:
+#   1. revisa la sintaxis de los scripts y el archivo de Compose del caso
+#   2. corre el ENSAYO COMPLETO: entrada limpia, README A (falla) y B (funciona), configuración
+#      distinta, reinicio, la prueba repetida antes y después de la corrección y la versión candidata
+# Las salidas quedan como artefacto de la ejecución (Actions → la ejecución → Artifacts).
+
+name: Clase 9 · Auditoría
+
+on:
+  push:
+    paths:
+      - "clases/clase-09/**"
+      - "proyectos/mercado-raices/**"
+      - ".github/workflows/clase-09-auditoria.yml"
+  pull_request:
+    paths:
+      - "clases/clase-09/**"
+      - "proyectos/mercado-raices/**"
+      - ".github/workflows/clase-09-auditoria.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Scripts y Compose
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clases/clase-09
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Sintaxis de los scripts
+        run: for f in scripts/*.sh caso-mercado/*.sh; do bash -n "$f" && echo "ok $f"; done
+
+      - name: El archivo de Compose del caso es válido
+        run: |
+          cd caso-mercado
+          cp .env.ejemplo .env
+          docker compose config -q && echo "ok compose.yaml"
+          docker compose -f compose.yaml -f fallas/dos-procesos.yaml config -q && echo "ok fallas/dos-procesos.yaml"
+
+  ensayo:
+    name: Ensayo completo con Docker
+    needs: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: clases/clase-09
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Verificar instalación
+        run: bash scripts/verificar-instalacion.sh
+
+      - name: Ensayo de la clase
+        run: bash scripts/ensayo-completo.sh
+
+      - name: Mostrar las salidas en el registro
+        if: always()
+        run: for f in ejercicios/salidas/*.txt; do echo "<<<ARCHIVO $(basename "$f")"; cat "$f"; echo ">>>FIN"; done
+
+      - name: Guardar las salidas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: salidas-clase-09
+          path: clases/clase-09/ejercicios/salidas/

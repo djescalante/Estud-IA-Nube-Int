@@ -1,0 +1,14 @@
+# Entrega del equipo Página · Biblioteca La Esquina empaquetada con Compose.
+name: clase09v2-biblioteca
+
+services:
+  biblioteca:
+    build: .
+    image: biblioteca:0.2.0
+    ports:
+      - "9200:80"
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/run/nginx.pid"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

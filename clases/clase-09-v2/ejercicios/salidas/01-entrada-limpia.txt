@@ -1,0 +1,18 @@
+# bash scripts/entrada-limpia.sh
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+
+== Entrada limpia de https://github.com/dlemusg/Estud-IA-Nube-Int ==
+  Carpeta:  (curso)/clases/clase-09-v2/entrada-limpia/curso
+  Versión:  0e1227f · 2026-12-16 18:55 · Clase 9 v2: guía del estudiante, salidas legibles y su índice
+  Rama:     clase-09-v2
+  Etiqueta: (ninguna: anota el commit de arriba como la versión revisada)
+  Revisado: 2026-12-16 23:56 UTC
+
+== Lo que NO llegó (porque no está en Git) ==
+  ✘ clases/clase-09-v2/casos/mercado/compose.yaml pide .env y no existe en la copia limpia
+  ✘ clases/clase-09-v2/casos/bici-barrio/compose.yaml pide .env y no existe en la copia limpia
+  ✘ clases/clase-09-v2/caso-mercado/compose.yaml pide .env y no existe en la copia limpia
+
+Ahora sigue el README de la copia limpia AL PIE DE LA LETRA, sin usar lo que sabes.
+Anota en tu acta (plantillas/acta-de-auditoria.md) cada paso: lo que decía, lo que hiciste y lo que pasó.

@@ -1,0 +1,21 @@
+# Siguiendo README-version-b.md desde una entrada limpia
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+$ cp .env.ejemplo .env
+(código de salida: 0)
+$ docker compose up -d --build --wait
+(código de salida: 0)
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+SERVICE   IMAGE                  STATUS                   PORTS
+mercado   mercado-raices:0.4.0   Up 5 seconds (healthy)   0.0.0.0:9000->8080/tcp, [::]:9000->8080/tcp
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9000
+  ✔ M1 · /salud responde (200)
+  ✔ M2 · el catálogo trae Papa criolla (sí)
+  ✔ M3 · un pedido pequeño se rechaza (422)
+      mensaje: Pedido mínimo: 20000 pesos
+  ✔ M4 · un pedido válido se crea (201)
+  ✔ M5 · el pedido creado se puede consultar (200)
+Resultado: 5 de 5 pruebas pasan.
+(código de salida: 0)

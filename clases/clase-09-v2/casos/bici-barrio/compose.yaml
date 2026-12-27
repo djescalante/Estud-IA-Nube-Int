@@ -1,0 +1,16 @@
+# Entrega del equipo Pedal · BiciBarrio empaquetado con Compose.
+# El código es el de proyectos/bici-barrio; aquí está cómo lo arranca el equipo.
+name: clase09v2-bici
+
+services:
+  bici:
+    build: ../../../../proyectos/bici-barrio
+    image: bici-barrio:latest
+    env_file: .env
+    ports:
+      - "9100:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

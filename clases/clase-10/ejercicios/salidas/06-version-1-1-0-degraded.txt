@@ -1,0 +1,38 @@
+# Ejercicio 4 · Predice antes de ver: 1.1.0 en desarrollo
+# Ensayo real de la Clase 10 · 2026-12-16 00:29 UTC
+
+$ bash scripts/promover.sh desarrollo 1.1.0
+✔ desarrollo: 1.0.0 → 1.1.0  (entornos/desarrollo/kustomization.yaml)
+$ MAX=300 bash scripts/esperar.sh desarrollo Degraded 56b6e9b
+     0s  Synced · Healthy · commit e00a1d1 · pods listos 1/1
+    42s  OutOfSync · Healthy · commit 56b6e9b · pods listos 1/1
+    45s  Synced · Progressing · commit 56b6e9b · pods listos 1/1
+   126s  Synced · Degraded · commit 56b6e9b · pods listos 1/1
+  ✔ desarrollo quedó Synced y Degraded (commit 56b6e9b) en 126 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Degraded     56b6e9b   1.1.0     1/1
+produccion   Synced      Healthy      56b6e9b   1.0.0     2/2
+$ kubectl get pods -n desarrollo
+NAME                             READY   STATUS    RESTARTS   AGE
+villa-nube-59dd8dd858-8srwr      1/1     Running   0          2m34s
+villa-nube-b84bbbcc7-4n8fv       0/1     Running   0          94s
+villa-nube-db-7cd866b694-2tndr   1/1     Running   0          4m5s
+$ kubectl logs -n desarrollo villa-nube-b84bbbcc7-4n8fv | grep ERROR | tail -2
+2026-12-16 00:31:34,800 ERROR Falta la variable CANAL_ATENCION: no puedo atender
+2026-12-16 00:31:39,801 ERROR Falta la variable CANAL_ATENCION: no puedo atender
+# Producción no se enteró: sigue en 1.0.0 atendiendo.
+$ bash scripts/probar-entorno.sh produccion
+Entorno: produccion
+Verificando http://127.0.0.1:8092
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-59dd8dd858-stjck","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id b42e7c84-da9e-4441-a1cb-b60c79b0fba7)
+  ✔ GET /solicitudes/b42e7c84-da9e-4441-a1cb-b60c79b0fba7 → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron

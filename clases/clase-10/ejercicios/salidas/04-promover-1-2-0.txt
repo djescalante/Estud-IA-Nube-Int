@@ -1,0 +1,71 @@
+# Ejercicio 3 · Promover 1.2.0: desarrollo cambia, producción espera
+# Ensayo real de la Clase 10 · 2026-12-16 00:28 UTC
+
+
+# Lo que hace el job «Promover a desarrollo» del workflow:
+$ bash scripts/promover.sh desarrollo 1.2.0
+✔ desarrollo: 1.0.0 → 1.2.0  (entornos/desarrollo/kustomization.yaml)
+$ git diff
+diff --git a/entornos/desarrollo/kustomization.yaml b/entornos/desarrollo/kustomization.yaml
+index be0610c..1392d8c 100644
+--- a/entornos/desarrollo/kustomization.yaml
++++ b/entornos/desarrollo/kustomization.yaml
+@@ -17,7 +17,7 @@ resources:
+ # (scripts/promover.sh). No la cambies a mano en main: usa el workflow "Promover versión".
+ images:
+   - name: villa-nube
+-    newTag: "1.0.0"
++    newTag: "1.2.0"
+ 
+ # ¿Cuántas copias?
+ replicas:
+$ git log --oneline -1
+27018de Promover villa-nube 1.2.0 a desarrollo
+
+# El job «Promover a produccion» queda esperando aprobación. Mientras tanto, Argo CD aplica desarrollo:
+$ bash scripts/esperar.sh desarrollo Healthy 27018de
+     0s  Synced · Healthy · commit a54e5bc · pods listos 1/1
+     6s  Synced · Progressing · commit 27018de · pods listos 1/1
+     9s  Synced · Progressing · commit 27018de · pods listos 2/1
+    12s  Synced · Healthy · commit 27018de · pods listos 1/1
+  ✔ desarrollo quedó Synced y Healthy (commit 27018de) en 12 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      27018de   1.2.0     1/1
+produccion   Synced      Healthy      27018de   1.0.0     2/2
+
+# Healthy en Argo CD. ¿Funciona para la ciudadanía? Antes de aprobar, probamos desarrollo:
+$ bash scripts/probar-entorno.sh desarrollo
+Entorno: desarrollo
+Verificando http://127.0.0.1:8091
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-764bf8cf88-jk5b7","version":"1.2.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.2.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✘ POST /solicitudes → 500 <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✘ documento vencido → 500 (se esperaba 422)
+
+Resultado: 2 pasaron, 2 fallaron
+(código de salida 1)
+$ bash scripts/probar-entorno.sh produccion
+Entorno: produccion
+Verificando http://127.0.0.1:8092
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-59dd8dd858-stjck","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id d8290989-b566-4cd9-af04-c4d04799b85e)
+  ✔ GET /solicitudes/d8290989-b566-4cd9-af04-c4d04799b85e → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron
+
+# Decisión: RECHAZAR la promoción a producción (Reject). Producción sigue en 1.0.0 y nunca vio la 1.2.0.

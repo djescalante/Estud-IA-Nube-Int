@@ -1,0 +1,14 @@
+# BiciBarrio · ¿el préstamo sobrevive a un reinicio?
+# Ensayo real del laboratorio · 2026-12-16 23:57 UTC
+
+# Presto una bicicleta y anoto el número del préstamo
+$ curl -s -X POST http://localhost:9100/prestamos -H 'Content-Type: application/json' -d '{"usuario":"ana","estacion":"biblioteca"}'
+{"id":"1","usuario":"ana","estacion":"biblioteca","estado":"ACTIVO","max_minutos":12}(código de salida: 0)
+
+# La API se cae y Docker la vuelve a levantar (simulado con restart)
+$ docker compose restart >/dev/null 2>&1 && docker compose up -d --wait >/dev/null 2>&1
+(código de salida: 0)
+$ curl -s -X POST http://localhost:9100/prestamos/1/devolucion
+{"error":"Préstamo no encontrado"}(código de salida: 0)
+$ curl -s http://localhost:9100/estaciones
+{"estaciones":[{"id":"parque","nombre":"Parque principal","bicis":4},{"id":"biblioteca","nombre":"Biblioteca","bicis":2},{"id":"cancha","nombre":"Cancha","bicis":0}]}(código de salida: 0)

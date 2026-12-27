@@ -1,0 +1,51 @@
+# bash scripts/auditar.sh caso-mercado caso-mercado/README-version-a.md
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+Proyecto: (copia limpia)/clases/clase-09-v2/caso-mercado
+README:   README-version-a.md
+Versión:  0e1227f · 2026-12-16
+
+== 1 · Arranque ==
+  ✔ hay README
+  ✔ el README trae comandos para copiar
+  ✘ el README usa rutas de un computador personal:
+      línea 12:cd /Users/laura/Documents/nube/mercado
+  ✘ el README no dice qué versión describe
+
+== 2 · Imagen ==
+  ✔ hay Dockerfile (proyectos/mercado-raices/Dockerfile)
+  ✔ imagen base con versión fija: python:3.12-slim
+  ✔ el contenedor no corre como root
+
+== 3 · Integración continua (CI) ==
+  ✔ hay 9 flujo(s) en .github/workflows
+  ? ¿alguno corre las pruebas de ESTE proyecto? ábrelo y busca su carpeta  (revisar a mano)
+
+== 4 · Infraestructura como código ==
+  ✔ la infraestructura está escrita: compose.yaml 
+
+== 5 · Configuración y secretos ==
+  ✔ hay un .env de ejemplo
+  ✘ Compose necesita .env y el README no dice cómo crearlo
+  ✔ .env no está en Git
+  ✔ no encontré secretos con los patrones comunes
+
+== 6 · Pruebas ==
+  ✔ hay pruebas o un script de verificación
+  ✘ el README cita una captura en vez de un comando que otra persona pueda repetir
+
+== 7 · Reversión ==
+  ✔ el README habla de reversión
+  ? ¿cita una prueba de esa reversión, con versión y fecha? ¿cubre datos y configuración?  (revisar a mano)
+
+== 8 · Telemetría ==
+  ✔ el README dice cómo saber si está sano
+
+== Afirmaciones para seguir hasta su prueba ==
+  ? línea 6:API de pedidos para la cooperativa Mercado Raíces. Está lista para producción, es confiable y
+  ? línea 24:Volvemos a la versión anterior en menos de un minuto, sin perder ningún pedido.
+  ? línea 28:La API está monitoreada 24/7.
+
+== Resumen ==
+  ✔ 13   ✘ 4   ? 5
+  Esto es una revisión de archivos. Anota en el acta qué comprobaste ARRANCANDO y qué solo leíste.

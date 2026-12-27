@@ -1,0 +1,11 @@
+# Siguiendo README-version-a.md desde una entrada limpia
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+$ cd /Users/laura/Documents/nube/mercado
+bash: cd: /Users/laura/Documents/nube/mercado: No such file or directory
+(código de salida: 1)
+
+# La ruta es del computador de quien escribió el README. Sigo desde la carpeta del caso:
+$ docker compose up -d --build
+env file (copia limpia)/clases/clase-09-v2/caso-mercado/.env not found: stat (copia limpia)/clases/clase-09-v2/caso-mercado/.env: no such file or directory
+(código de salida: 1)

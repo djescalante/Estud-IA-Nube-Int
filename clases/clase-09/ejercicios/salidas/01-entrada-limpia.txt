@@ -1,0 +1,16 @@
+# bash scripts/entrada-limpia.sh
+# Ensayo real del laboratorio · 2026-12-13 15:08 UTC
+
+
+== Entrada limpia de (curso) ==
+  Carpeta:  (curso)/clases/clase-09/entrada-limpia/curso
+  Versión:  720ea60 · 2026-12-13 15:04 · Clase 9: laboratorio de auditoría (borrador)
+  Rama:     clase-09
+  Etiqueta: (ninguna: anota el commit de arriba como la versión revisada)
+  Revisado: 2026-12-13 15:08 UTC
+
+== Lo que NO llegó (porque no está en Git) ==
+  ✘ clases/clase-09/caso-mercado/compose.yaml pide .env y no existe en la copia limpia
+
+Ahora sigue el README de la copia limpia AL PIE DE LA LETRA, sin usar lo que sabes.
+Anota en tu acta (plantillas/acta-de-auditoria.md) cada paso: lo que decía, lo que hiciste y lo que pasó.

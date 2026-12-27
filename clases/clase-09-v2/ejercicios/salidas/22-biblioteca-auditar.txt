@@ -1,0 +1,48 @@
+# bash scripts/auditar.sh entrada-limpia/curso/clases/clase-09-v2/casos/biblioteca
+# Ensayo real del laboratorio · 2026-12-16 23:58 UTC
+
+Proyecto: (copia limpia)/clases/clase-09-v2/casos/biblioteca
+README:   (copia limpia)/clases/clase-09-v2/casos/biblioteca/README.md
+Versión:  0e1227f · 2026-12-16
+
+== 1 · Arranque ==
+  ✔ hay README
+  ✔ el README trae comandos para copiar
+  ✘ el README usa rutas de un computador personal:
+      línea 15:cd C:\Users\camila\Documentos\biblioteca
+  ✘ el README no dice qué versión describe
+
+== 2 · Imagen ==
+  ✔ hay Dockerfile (clases/clase-09-v2/casos/biblioteca/Dockerfile)
+  ✘ la imagen base no tiene versión fija: nginx
+  ? no hay USER: ¿corre como root?  (revisar a mano)
+
+== 3 · Integración continua (CI) ==
+  ✔ hay 9 flujo(s) en .github/workflows
+  ? ¿alguno corre las pruebas de ESTE proyecto? ábrelo y busca su carpeta  (revisar a mano)
+
+== 4 · Infraestructura como código ==
+  ✔ la infraestructura está escrita: compose.yaml 
+
+== 5 · Configuración y secretos ==
+  ? no hay .env de ejemplo (¿el proyecto no necesita configuración?)  (revisar a mano)
+  ✔ .env no está en Git
+  ✔ no encontré secretos con los patrones comunes
+
+== 6 · Pruebas ==
+  ✔ hay pruebas o un script de verificación
+  ✘ el README cita una captura en vez de un comando que otra persona pueda repetir
+
+== 7 · Reversión ==
+  ✘ el README no dice cómo volver atrás
+
+== 8 · Telemetría ==
+  ✔ el README dice cómo saber si está sano
+
+== Afirmaciones para seguir hasta su prueba ==
+  ? línea 32:Si una versión sale mal, volvemos a la anterior con un clic.
+  ? línea 36:Funciona en cualquier computador que tenga Docker.
+
+== Resumen ==
+  ✔ 9   ✘ 5   ? 5
+  Esto es una revisión de archivos. Anota en el acta qué comprobaste ARRANCANDO y qué solo leíste.

@@ -1,0 +1,19 @@
+# Ejercicio 5 · Alguien cambia el clúster a mano: más copias
+# Ensayo real de la Clase 10 · 2026-12-16 00:35 UTC
+
+$ kubectl scale deployment villa-nube -n produccion --replicas=5
+deployment.apps/villa-nube scaled
+$ kubectl get deployment villa-nube -n produccion
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+villa-nube   2/5     5            2           7m54s
+$ (20 segundos después) kubectl get deployment villa-nube -n produccion
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+villa-nube   2/2     2            2           8m15s
+$ kubectl get events -n produccion --field-selector reason=ScalingReplicaSet | tail -3
+25s         Normal   ScalingReplicaSet   deployment/villa-nube      Scaled down replica set villa-nube-59dd8dd858 from 1 to 0
+21s         Normal   ScalingReplicaSet   deployment/villa-nube      Scaled up replica set villa-nube-5d66bf765f from 2 to 5
+20s         Normal   ScalingReplicaSet   deployment/villa-nube      Scaled down replica set villa-nube-5d66bf765f from 5 to 2
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      425abe4   1.1.0     1/1
+produccion   Synced      Healthy      425abe4   1.1.0     2/2

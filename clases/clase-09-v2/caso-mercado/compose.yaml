@@ -1,0 +1,20 @@
+# Clase 9 · Caso de auditoría: Mercado Raíces empaquetado como lo entregaría un equipo.
+# El código es el mismo de proyectos/mercado-raices; aquí solo se agrega cómo arrancarlo.
+name: clase09v2-mercado
+
+services:
+  mercado:
+    build: ../../../proyectos/mercado-raices
+    image: mercado-raices:0.4.0
+    # Un solo proceso: los pedidos viven en la memoria del proceso. Con dos procesos (como trae el
+    # Dockerfile) cada uno tenía sus propios pedidos y la consulta fallaba la mitad de las veces.
+    # Lo encontramos repitiendo la prueba M5 (ver ejercicios/salidas/08-repetir-prueba.txt).
+    command: ["sh", "-c", "exec gunicorn --bind 0.0.0.0:$${PORT} --workers 1 --access-logfile - app:app"]
+    env_file: .env            # .env NO está en Git: se crea copiando .env.ejemplo
+    ports:
+      - "${PUERTO_PUBLICO:-9000}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/salud')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

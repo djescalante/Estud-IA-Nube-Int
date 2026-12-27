@@ -1,0 +1,17 @@
+# BiciBarrio · repetir las pruebas 6 veces
+# Ensayo real del laboratorio · 2026-12-16 23:56 UTC
+
+# Empiezo de cero (reiniciar borra los préstamos en memoria) y repito las pruebas 6 veces
+$ bash repetir.sh 6
+  vuelta  1: falla → B5 · el préstamo dura máximo 120 minutos: esperaba 120 y llegó 12
+  vuelta  2: falla → B5 · el préstamo dura máximo 120 minutos: esperaba 120 y llegó 12
+  vuelta  3: falla → B5 · el préstamo dura máximo 120 minutos: esperaba 120 y llegó 12
+  vuelta  4: falla → B5 · el préstamo dura máximo 120 minutos: esperaba 120 y llegó 12
+  vuelta  5: falla → B4 · un préstamo en el parque se crea: esperaba 201 y llegó 409
+  vuelta  6: falla → B4 · un préstamo en el parque se crea: esperaba 201 y llegó 409
+Resultado: 0 de 6 vueltas pasan completas.
+(código de salida: 1)
+
+# ¿Qué cambió entre la vuelta 4 y la 5? Miro las estaciones:
+$ curl -s http://localhost:9100/estaciones
+{"estaciones":[{"id":"parque","nombre":"Parque principal","bicis":0},{"id":"biblioteca","nombre":"Biblioteca","bicis":0},{"id":"cancha","nombre":"Cancha","bicis":0}]}(código de salida: 0)

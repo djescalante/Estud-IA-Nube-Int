@@ -1,0 +1,51 @@
+# Clase 10 · Las dos aplicaciones de Argo CD (una por entorno)
+# No edites este archivo: scripts/conectar-repo.sh reemplaza REPO_URL, RAMA y RUTA y lo aplica.
+#
+# Cada Application le dice a Argo CD tres cosas:
+#   source       → ¿qué mirar?   (repositorio, rama y carpeta)
+#   destination  → ¿dónde aplicarlo?  (este clúster, namespace del entorno)
+#   syncPolicy   → ¿cómo?
+#       automated  : cuando Git cambia, aplica solo (sin que nadie corra kubectl)
+#       prune      : si borras algo de Git, también lo borra del clúster
+#       selfHeal   : si alguien cambia el clúster a mano, lo devuelve a lo que dice Git
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: villa-nube-desarrollo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: RAMA
+    path: RUTAentornos/desarrollo
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: desarrollo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: villa-nube-produccion
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: RAMA
+    path: RUTAentornos/produccion
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: produccion
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

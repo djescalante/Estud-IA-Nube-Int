@@ -1,0 +1,66 @@
+# Ejercicio 4 · Promover 1.1.0 a producción… sin su configuración
+# Ensayo real de la Clase 10 · 2026-12-16 00:32 UTC
+
+$ bash scripts/promover.sh produccion 1.1.0
+✔ produccion: 1.0.0 → 1.1.0  (entornos/produccion/kustomization.yaml)
+$ MAX=300 bash scripts/esperar.sh produccion Degraded c40520c
+     0s  Synced · Healthy · commit a1ecab0 · pods listos 2/2
+    45s  Synced · Progressing · commit c40520c · pods listos 2/2
+   129s  Synced · Degraded · commit c40520c · pods listos 2/2
+  ✔ produccion quedó Synced y Degraded (commit c40520c) en 129 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      c40520c   1.1.0     1/1
+produccion   Synced      Degraded     c40520c   1.1.0     2/2
+$ kubectl get pods -n produccion
+NAME                             READY   STATUS    RESTARTS   AGE
+villa-nube-59dd8dd858-ggmcx      1/1     Running   0          7m6s
+villa-nube-59dd8dd858-stjck      1/1     Running   0          7m6s
+villa-nube-b84bbbcc7-nrjsc       0/1     Running   0          94s
+villa-nube-db-7cd866b694-4dfgx   1/1     Running   0          7m6s
+
+# ¿La ciudadanía se quedó sin servicio? maxUnavailable: 0 → los pods 1.0.0 siguen atendiendo:
+$ bash scripts/probar-entorno.sh produccion
+Entorno: produccion
+Verificando http://127.0.0.1:8092
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-59dd8dd858-stjck","version":"1.0.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.0.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id 35e444f4-fb56-4a34-a140-4b1744f631df)
+  ✔ GET /solicitudes/35e444f4-fb56-4a34-a140-4b1744f631df → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron
+
+# La versión se promovió; la configuración que necesitaba, no. Arreglo: el mismo cambio en produccion.
+$ git diff --stat
+ entornos/produccion/configuracion.yaml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+$ bash scripts/esperar.sh produccion Healthy 425abe4
+     0s  Synced · Degraded · commit c40520c · pods listos 2/2
+    21s  Synced · Degraded · commit 425abe4 · pods listos 2/2
+    24s  Synced · Progressing · commit 425abe4 · pods listos 2/2
+    27s  Synced · Progressing · commit 425abe4 · pods listos 3/2
+    39s  Synced · Healthy · commit 425abe4 · pods listos 2/2
+  ✔ produccion quedó Synced y Healthy (commit 425abe4) en 39 s
+$ bash scripts/estado.sh
+ENTORNO      SINCRONÍA   SALUD        COMMIT    VERSIÓN   PODS
+desarrollo   Synced      Healthy      425abe4   1.1.0     1/1
+produccion   Synced      Healthy      425abe4   1.1.0     2/2
+$ bash scripts/probar-entorno.sh produccion
+Entorno: produccion
+Verificando http://127.0.0.1:8092
+P1 · El servicio está vivo e informa su versión
+  ✔ /salud → 200 {"estado":"ok","pod":"villa-nube-5d66bf765f-wz4lm","version":"1.1.0"}
+P2 · El servicio está listo: su base de datos responde
+  ✔ /listo → 200 {"base_de_datos":"postgresql","estado":"listo","version":"1.1.0"}
+P3 · Un ciudadano radica una solicitud y puede consultarla
+  ✔ POST /solicitudes → 201 (id 17c5db98-1030-4693-84a3-56579dbf1cd6)
+  ✔ GET /solicitudes/17c5db98-1030-4693-84a3-56579dbf1cd6 → 200
+P4 · La regla del negocio se cumple: un documento vencido se rechaza
+  ✔ documento vencido → 422
+
+Resultado: 5 pasaron, 0 fallaron

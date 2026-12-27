@@ -1,0 +1,39 @@
+# Biblioteca La Esquina · causa, corrección y la afirmación «se actualiza solo»
+# Ensayo real del laboratorio · 2026-12-16 23:58 UTC
+
+# ¿Por qué no llegó libros.json?
+$ ls sitio
+catalogo.js
+estilos.css
+index.html
+(código de salida: 0)
+$ git check-ignore -v sitio/libros.json
+clases/clase-09-v2/casos/biblioteca/.gitignore:2:sitio/libros.json	sitio/libros.json
+(código de salida: 0)
+
+# Corrección: generar el catálogo y reconstruir la imagen (el paso que faltaba en el README)
+$ bash generar-catalogo.sh
+Catálogo generado: sitio/libros.json (8 libros)
+(código de salida: 0)
+$ docker compose up -d --build --wait
+(código de salida: 0)
+$ bash verificar.sh
+Probando http://localhost:9200
+  ✔ L1 · la página responde (200)
+  ✔ L2 · la página dice Biblioteca La Esquina (sí)
+  ✔ L3 · el catálogo (libros.json) responde (200)
+  ✔ L4 · el catálogo tiene los 8 libros (8)
+  ✔ L5 · los prestados se marcan (3) (3)
+Resultado: 5 de 5 pruebas pasan.
+(código de salida: 0)
+
+# Afirmación: «el catálogo se actualiza solo cada vez que se presta un libro».
+# La bibliotecaria marca «Cien años de soledad» como prestado en la hoja de cálculo:
+$ sed -i 's/^Cien años de soledad;Gabriel García Márquez;si/Cien años de soledad;Gabriel García Márquez;no/' datos/catalogo.csv
+(código de salida: 0)
+$ curl -s http://localhost:9200/libros.json | grep -c '"disponible": false'
+3
+(código de salida: 0)
+# Sigue diciendo 3: la página no cambia hasta generar el catálogo y reconstruir la imagen.
+$ git checkout -- datos/catalogo.csv
+(código de salida: 0)

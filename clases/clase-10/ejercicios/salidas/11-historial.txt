@@ -1,0 +1,19 @@
+# Ejercicio 5 · El historial: quién cambió qué, cuándo y por qué
+# Ensayo real de la Clase 10 · 2026-12-16 00:36 UTC
+
+$ git log --format='%h  %an  %s'
+425abe4  Estudiante  produccion: CANAL_ATENCION para la 1.1.0
+c40520c  github-actions[bot]  Promover villa-nube 1.1.0 a produccion
+a1ecab0  Estudiante  desarrollo: CANAL_ATENCION para la 1.1.0
+56b6e9b  github-actions[bot]  Promover villa-nube 1.1.0 a desarrollo
+e00a1d1  Estudiante  Revert "Promover villa-nube 1.2.0 a desarrollo"
+27018de  github-actions[bot]  Promover villa-nube 1.2.0 a desarrollo
+a54e5bc  Estudiante  Villa Nube: desarrollo y produccion en 1.0.0
+$ git log --oneline -- entornos/produccion
+425abe4 produccion: CANAL_ATENCION para la 1.1.0
+c40520c Promover villa-nube 1.1.0 a produccion
+a54e5bc Villa Nube: desarrollo y produccion en 1.0.0
+$ kubectl get application villa-nube-produccion -n argocd -o jsonpath='{range .status.history[*]}{.id} {.revision} {.deployedAt}{"\n"}{end}'
+0 a54e5bc 2026-12-16T00:27:37Z
+1 c40520c 2026-12-16T00:33:09Z
+2 425abe4 2026-12-16T00:35:09Z

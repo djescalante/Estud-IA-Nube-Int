@@ -1,0 +1,24 @@
+# Antes de la clase: verificar la instalación
+# Ensayo real de la Clase 10 · 2026-12-16 00:26 UTC
+
+$ bash scripts/verificar-instalacion.sh
+1 · Docker
+  ✔ Docker responde (29.4.2)
+2 · minikube y kubectl
+  ✔ minikube instalado (v1.39.0)
+  ✔ kubectl instalado
+3 · Git y GitHub
+  ✔ git instalado (2.56.1)
+  ✔ git sabe tu nombre: Estudiante
+4 · El clúster
+  ✔ minikube está encendido
+  ✔ El nodo responde y está Ready
+5 · Memoria del clúster (Argo CD necesita espacio)
+  ✔ minikube tiene 15983 MB
+6 · Las imágenes de Villa Nube en minikube
+  ✔ Hay 4 versiones de villa-nube
+7 · Argo CD
+  · Argo CD aún no está instalado (puedes adelantarlo en casa: bash argocd/instalar-argocd.sh)
+
+Resultado: 9 bien, 0 por resolver
+Todo listo para la Clase 10.

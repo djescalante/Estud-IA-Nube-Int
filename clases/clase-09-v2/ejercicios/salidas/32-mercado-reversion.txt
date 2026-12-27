@@ -1,0 +1,35 @@
+# Mercado Raíces (equipo Cosecha) · la reversión que dice estar probada
+# Ensayo real del laboratorio · 2026-12-16 23:58 UTC
+
+# El README: «se vuelve a la versión anterior, la 0.3.0, en un solo comando. Ya está probado»
+$ git tag
+(código de salida: 0)
+$ docker image ls mercado-raices --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}'
+REPOSITORY       TAG       IMAGE ID       CREATED
+mercado-raices   0.4.0     58fa1b79e343   2 minutes ago
+mercado-raices   0.4.1     d6c923ca258b   2 minutes ago
+(código de salida: 0)
+# No hay etiqueta ni imagen 0.3.0. Sigo el README:
+$ MERCADO_VERSION=0.3.0 docker compose up -d --wait
+(código de salida: 0)
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+SERVICE   IMAGE                  STATUS
+mercado   mercado-raices:0.3.0   Up 5 seconds (healthy)
+(código de salida: 0)
+
+# «Funcionó». ¿De dónde salió la 0.3.0?
+$ docker image ls mercado-raices --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}'
+REPOSITORY       TAG       IMAGE ID       CREATED
+mercado-raices   0.3.0     2cc6f68abea2   2 minutes ago
+mercado-raices   0.4.0     58fa1b79e343   2 minutes ago
+mercado-raices   0.4.1     d6c923ca258b   2 minutes ago
+(código de salida: 0)
+# La 0.3.0 se creó DESPUÉS de la 0.4.1: Compose la construyó en ese momento con el código de hoy.
+# ¿Tiene el mismo contenido? Comparo la huella de las capas de las dos imágenes:
+$ docker image inspect mercado-raices:0.4.1 --format '{{json .RootFS.Layers}}' | sha256sum | cut -c1-12
+a6bce3c72851
+(código de salida: 0)
+$ docker image inspect mercado-raices:0.3.0 --format '{{json .RootFS.Layers}}' | sha256sum | cut -c1-12
+a6bce3c72851
+(código de salida: 0)
+# La misma huella: es el mismo código con otra etiqueta. La «reversión» no volvió a nada.
